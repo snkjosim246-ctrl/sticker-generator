@@ -1229,7 +1229,7 @@ ALIASES.sort((a, b) => b[0].length - a[0].length);
 const CAT_WORDS = Object.keys(CATEGORIES);
 const STOPWORDS = new Set(["a","an","the","of","and","with","make","me","please","sticker","stickers","sheet","single","cute","kawaii","flat","outline","duotone","thick","thin","no","border","background","style","design","set","pack","grid","scattered","on","in","for","color","colour","colors","colours","word","text","by","from","my","some","one","die","cut","white","it","its","very","really","just","printable","digital",
 "cozy","cosy","warm","pastel","aesthetic","vintage","retro","bright","soft","bold","title","panel","labelled","labeled","labels","label","funny","sweet","yummy","delicious","tasty","fresh","happy","fun","under","assorted","various","mixed","mix","collection","featuring","including","inspired","theme","themed","vibe","vibes","transparent","laptop","planner","journal","scrapbook","notebook","bottle","phone","case","decor","decorative","decoration","kids","children","school","all","each","every","per","page","pages",
-"two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen","twenty"]);
+"borders","icon","build","building","built","self","contained","self-contained","single-file","file","files","html","web","app","application","website","tool","generator","studio","include","includes","ensure","reliable","turns","turn","into","complete","using","used","provides","provide","features","feature","functionality","preview","previewing","instant","export","png","download","diverse","themes","sets","illustrations","illustration","outer","lines","drop","shadows","clean","backgrounds","generation","across","such","that","or","as","prompt","prompts","sheets","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen","twenty"]);
 const NUMWORDS = { one:1, two:2, three:3, four:4, five:5, six:6, seven:7, eight:8, nine:9, ten:10, eleven:11, twelve:12, thirteen:13, fourteen:14, fifteen:15, sixteen:16, seventeen:17, eighteen:18, nineteen:19, twenty:20 };
 function mixHex(a, b, t){
   const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16);
@@ -1390,7 +1390,8 @@ async function applyPromptText(raw, opts){
   const p = parsePrompt(raw);
   const status = $("promptStatus"), chipsEl = $("promptChips");
   chipsEl.innerHTML = p.chips.map(c => `<span class="chip">${escXML(c)}</span>`).join("") +
-    p.unknown.map(u => `<span class="chip warn">Not understood: ${escXML(u)}</span>`).join("");
+    p.unknown.slice(0, 8).map(u => `<span class="chip warn">Not understood: ${escXML(u)}</span>`).join("") +
+    (p.unknown.length > 8 ? `<details class="chip warn" style="display:inline-block"><summary style="cursor:pointer">+${p.unknown.length - 8} more words not used</summary><span>${p.unknown.slice(8).map(escXML).join(", ")}</span></details>` : "");
   if(!p.subjects.length && !p.wordText){
     status.className = "prompt-status err";
     status.textContent = "I could not find any known subject or word text in that prompt — nothing was changed. Try naming an animal, food, plant, icon or holiday subject, or add text: \"your words\".";
