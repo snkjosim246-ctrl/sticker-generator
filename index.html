@@ -1,0 +1,1464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sticker Generator — CraftGrid Studio</title>
+<script src="https://cdn.jsdelivr.net/npm/opentype.js@1.3.4/dist/opentype.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<style>
+  :root{
+    --ink:#1b2432; --muted:#66707e; --line:#e2e6ec; --panel:#ffffff; --stage:#eceff3;
+    --accent:#db2777; --accent2:#f59e0b; --dark:#141a24; --ok:#0e7c4a; --err:#b3261e;
+    --radius:14px;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{ font-family:"Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; color:var(--ink); background:#f4f6f9; }
+  button{ font-family:inherit; cursor:pointer; }
+  input,select,textarea{ font-family:inherit; font-size:14px; color:var(--ink); }
+  .topbar{ display:flex; align-items:center; gap:12px; padding:10px 16px; background:var(--panel); border-bottom:1px solid var(--line); position:sticky; top:0; z-index:30; }
+  .logo{ width:34px; height:34px; border-radius:9px; background:linear-gradient(135deg,#db2777,#f59e0b); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:800; font-size:15px; flex:none; }
+  .topbar h1{ font-size:16px; margin:0; font-weight:700; }
+  .topbar .sub{ font-size:12px; color:var(--muted); }
+  .topbar .spacer{ flex:1; }
+  .tb-chip{ font-size:12px; color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:5px 11px; background:#fbfcfe; white-space:nowrap; }
+  .btn-export-top{ background:var(--dark); color:#fff; border:0; border-radius:10px; padding:9px 18px; font-weight:700; font-size:13px; }
+  .layout{ display:grid; grid-template-columns:320px minmax(0,1fr) 300px; gap:0; align-items:start; }
+  .layout > *{ min-width:0; }
+  aside.inspector{ background:var(--panel); border-right:1px solid var(--line); padding:16px; }
+  aside.rightpanel{ background:var(--panel); border-left:1px solid var(--line); padding:16px; }
+  main.stage{ background:var(--stage); padding:16px; min-height:60vh; }
+  section.blk{ margin-bottom:20px; }
+  section.blk > h2{ font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); margin:0 0 9px; display:flex; align-items:center; gap:8px; }
+  section.blk > h2 .tag{ margin-left:auto; font-size:10px; letter-spacing:0; text-transform:none; color:var(--accent); font-weight:700; }
+  textarea#promptText{ width:100%; min-height:86px; border:1px solid var(--line); border-radius:10px; padding:10px; resize:vertical; background:#fbfcfe; }
+  .row{ display:flex; gap:8px; align-items:center; }
+  .btn{ background:#eef1f6; border:1px solid var(--line); border-radius:9px; padding:8px 12px; font-size:13px; font-weight:600; }
+  .btn.primary{ background:var(--accent); border-color:var(--accent); color:#fff; }
+  .btn.block{ width:100%; }
+  .prompt-status{ font-size:12.5px; margin-top:8px; min-height:16px; }
+  .prompt-status.ok{ color:var(--ok); } .prompt-status.err{ color:var(--err); }
+  .chips{ display:flex; flex-wrap:wrap; gap:5px; margin-top:7px; }
+  .chip{ font-size:11px; background:#fdf2f7; color:#9d1c56; border:1px solid #f6cfe0; border-radius:999px; padding:3px 8px; }
+  .chip.warn{ background:#fdf1ef; color:var(--err); border-color:#f3cfc9; }
+  .chip.neutral{ background:#eef1f6; color:var(--muted); border-color:var(--line); }
+  .examples{ display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .examples button{ font-size:11.5px; background:#fff; border:1px dashed #c6cdd8; color:var(--muted); border-radius:999px; padding:4px 9px; }
+  .refine-row{ display:flex; gap:8px; }
+  .refine-row input{ flex:1; border:1px solid var(--line); border-radius:9px; padding:8px 10px; background:#fbfcfe; min-width:0; }
+  label.fld{ display:block; font-size:12px; color:var(--muted); margin:10px 0 4px; }
+  label.fld:first-child{ margin-top:0; }
+  input.txt, select.sel{ width:100%; border:1px solid var(--line); border-radius:9px; padding:8px 10px; background:#fbfcfe; }
+  .stage-head{ display:flex; align-items:baseline; gap:10px; margin-bottom:10px; flex-wrap:wrap; }
+  .stage-head .t{ font-weight:700; font-size:14px; }
+  .stage-note{ font-size:12px; color:var(--muted); }
+  .stage-wrap{ display:flex; justify-content:center; }
+  .stage-box{ position:relative; width:100%; max-width:600px; }
+  #stageSvg{ display:block; width:100%; height:auto; border-radius:6px; box-shadow:0 6px 28px rgba(20,26,36,.18); touch-action:none; }
+  .stage-box.checker #stageSvg{ background:repeating-conic-gradient(#cfd6df 0% 25%, #f4f6f9 0% 50%) 0 0/28px 28px; }
+  .stage-box.dark #stageSvg{ background:#232a35; }
+  .stage-box.light #stageSvg{ background:#ffffff; }
+  .stage-foot{ font-size:12px; color:var(--muted); margin-top:12px; }
+  .bg-toggle{ display:flex; gap:6px; }
+  .bg-toggle button{ border:1px solid var(--line); background:#fff; border-radius:8px; font-size:11.5px; padding:5px 9px; font-weight:600; color:var(--muted); }
+  .bg-toggle button.active{ background:var(--dark); color:#fff; border-color:var(--dark); }
+  ul.layers{ list-style:none; margin:0; padding:0; }
+  ul.layers li{ display:flex; align-items:center; gap:6px; padding:6px 7px; border:1px solid var(--line); border-radius:9px; margin-bottom:6px; background:#fbfcfe; font-size:13px; }
+  ul.layers li.sel{ border-color:var(--accent); background:#fdf2f7; }
+  ul.layers li .el-name{ flex:1; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  ul.layers li button{ border:0; background:transparent; font-size:12px; padding:3px 5px; border-radius:6px; color:var(--muted); }
+  ul.layers li button:hover{ background:#e8ecf3; color:var(--ink); }
+  ul.layers li.off .el-name{ opacity:.45; text-decoration:line-through; }
+  .ctl{ margin-bottom:10px; }
+  .ctl label{ display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin-bottom:4px; }
+  .ctl input[type=range]{ width:100%; }
+  .num-row{ display:flex; gap:8px; } .num-row input{ flex:1; min-width:0; border:1px solid var(--line); border-radius:9px; padding:7px 9px; }
+  .color-row{ display:flex; gap:8px; align-items:center; margin-bottom:6px; }
+  .color-row input[type=color]{ width:40px; height:34px; border:1px solid var(--line); border-radius:8px; padding:2px; background:#fff; flex:none; }
+  .color-row input[type=text]{ flex:1; border:1px solid var(--line); border-radius:9px; padding:8px 10px; min-width:0; }
+  .color-row .cname{ font-size:12px; color:var(--muted); width:58px; flex:none; }
+  .font-results{ max-height:150px; overflow:auto; border:1px solid var(--line); border-radius:9px; margin-top:6px; display:none; }
+  .font-results button{ display:block; width:100%; text-align:left; border:0; background:#fff; padding:7px 10px; font-size:13px; border-bottom:1px solid #f0f2f5; }
+  .font-results button:hover{ background:#fdf2f7; }
+  .meta-out{ font-size:12.5px; background:#fbfcfe; border:1px solid var(--line); border-radius:9px; padding:9px 10px; }
+  .meta-out b{ display:block; margin-bottom:4px; font-size:13px; }
+  .meta-out .kw{ color:var(--muted); line-height:1.5; }
+  .fmt-tabs{ display:flex; gap:6px; margin-bottom:10px; }
+  .fmt-tabs button{ flex:1; border:1px solid var(--line); background:#fbfcfe; border-radius:9px; padding:8px 0; font-weight:700; font-size:12.5px; }
+  .fmt-tabs button.active{ background:var(--dark); color:#fff; border-color:var(--dark); }
+  .export-main{ width:100%; background:var(--dark); color:#fff; border:0; border-radius:11px; padding:13px; font-size:14.5px; font-weight:800; }
+  .hint{ font-size:11.5px; color:var(--muted); margin-top:7px; line-height:1.45; }
+  .hist-row{ display:flex; gap:8px; }
+  .el-grid{ display:grid; grid-template-columns:repeat(5,1fr); gap:6px; }
+  .el-grid button{ border:1px solid var(--line); background:#fbfcfe; border-radius:9px; padding:4px 2px 2px; }
+  .el-grid button svg{ width:100%; height:auto; display:block; }
+  .el-grid button span{ font-size:9.5px; color:var(--muted); display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  @media (max-width:1100px){
+    .layout{ grid-template-columns:1fr; }
+    main.stage{ order:-1; }
+    aside.inspector{ border-right:0; border-top:1px solid var(--line); }
+    aside.rightpanel{ border-left:0; border-top:1px solid var(--line); }
+    .topbar .sub{ display:none; }
+    .topbar .tb-chip{ display:none; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="logo">ST</div>
+  <div>
+    <h1>Sticker Generator</h1>
+    <div class="sub">Prompt-first die-cut sticker sheets · thick white borders · transparent export</div>
+  </div>
+  <div class="spacer"></div>
+  <div class="tb-chip" id="sizeChip">Sheet PNG 5000 × 5000 px</div>
+  <button type="button" class="btn-export-top" id="topExport">Export</button>
+</header>
+
+<div class="layout">
+  <aside class="inspector">
+    <section class="blk">
+      <h2>Prompt <span class="tag">builds the sheet</span></h2>
+      <textarea id="promptText" placeholder="e.g. cute kawaii sheet of 12 cat, boba tea and strawberry stickers, pink and mint, thick border">cute kawaii sheet of 6 cat, dog and boba tea stickers, pink and mint, thick border</textarea>
+      <div class="row" style="margin-top:8px">
+        <button type="button" class="btn primary block" id="applyPrompt">Create sticker sheet</button>
+      </div>
+      <div class="prompt-status" id="promptStatus"></div>
+      <div class="chips" id="promptChips"></div>
+      <div class="examples">
+        <button type="button" data-ex="cute kawaii sheet of 12 cat, boba tea, strawberry and donut stickers, pink and mint, thick border">Kawaii food + cats</button>
+        <button type="button" data-ex="flat sheet of 8 cactus, monstera leaf, mushroom and rainbow stickers, green and terracotta">Plant sheet</button>
+        <button type="button" data-ex="halloween sheet of 6 pumpkin, ghost and bat stickers, orange and purple, thick border">Halloween</button>
+        <button type="button" data-ex='single word sticker text: "You got this", gold, thick border'>Word sticker</button>
+        <button type="button" data-ex="duotone sheet of 6 owl, fox and moon stickers, navy and cream, thin border">Duotone animals</button>
+        <button type="button" data-ex="christmas sheet of 8 snowman, christmas tree, gift and snowflake stickers, red and green">Christmas</button>
+      </div>
+    </section>
+
+    <section class="blk">
+      <h2>Refine <span class="tag">edits this sheet</span></h2>
+      <div class="refine-row">
+        <input type="text" id="refineText" placeholder="e.g. make the cat bigger · add a star · border pink · remove the dog">
+        <button type="button" class="btn primary" id="applyRefine">Apply</button>
+      </div>
+      <div class="prompt-status" id="refineStatus"></div>
+      <p class="hint">Refine changes only what you name — positions, sizes and colours you set by hand stay untouched.</p>
+    </section>
+
+    <section class="blk">
+      <h2>Sheet</h2>
+      <label class="fld">Layout</label>
+      <select class="sel" id="selLayout">
+        <option value="grid">Grid</option>
+        <option value="scattered">Scattered</option>
+        <option value="single">Single sticker</option>
+      </select>
+      <label class="fld">Style</label>
+      <select class="sel" id="selStyle">
+        <option value="cute">Cute / kawaii (faces on)</option>
+        <option value="flat">Flat</option>
+        <option value="outline">Outline</option>
+        <option value="duotone">Duotone</option>
+      </select>
+      <div class="ctl" style="margin-top:10px">
+        <label>Border width <span id="borderWVal">14</span></label>
+        <input type="range" id="rngBorderW" min="0" max="60" step="1" value="14">
+      </div>
+      <label class="fld">Border colour (any colour)</label>
+      <div class="color-row"><input type="color" id="borderPick" value="#ffffff"><input type="text" id="borderHex" value="#ffffff" spellcheck="false"></div>
+      <div class="row" style="margin-top:10px">
+        <button type="button" class="btn" id="btnRelayout" style="flex:1">Re-layout</button>
+        <button type="button" class="btn" id="btnAddWord" style="flex:1">+ Word sticker</button>
+      </div>
+    </section>
+
+    <section class="blk">
+      <h2>Add elements <span class="tag">tap to add</span></h2>
+      <div class="el-grid" id="elGrid"></div>
+    </section>
+  </aside>
+
+  <main class="stage">
+    <div class="stage-head">
+      <span class="t" id="stageTitle">Sticker sheet</span>
+      <span class="stage-note">Click a sticker to select · drag to move · corner handle resizes</span>
+      <span style="flex:1"></span>
+      <div class="bg-toggle" id="bgToggle">
+        <button type="button" data-bg="checker" class="active">Checker</button>
+        <button type="button" data-bg="dark">Dark</button>
+        <button type="button" data-bg="light">White</button>
+      </div>
+    </div>
+    <div class="stage-wrap">
+      <div class="stage-box checker" id="stageBox">
+        <svg id="stageSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" role="img" aria-label="Sticker sheet preview"></svg>
+      </div>
+    </div>
+    <p class="stage-foot">The white die-cut border is part of the artwork and is baked into every export. The background stays transparent — the checkerboard, dark and white previews above only help you judge the borders. Drop shadow is preview-only and is never exported.</p>
+  </main>
+
+  <aside class="rightpanel">
+    <section class="blk">
+      <h2>Layers</h2>
+      <ul class="layers" id="layerList"></ul>
+      <div class="hist-row">
+        <button type="button" class="btn" id="btnUndo" style="flex:1">↩ Undo</button>
+        <button type="button" class="btn" id="btnRedo" style="flex:1">↪ Redo</button>
+      </div>
+    </section>
+
+    <section class="blk" id="detailsBlk">
+      <h2>Details <span class="tag" id="detName">—</span></h2>
+      <div id="detBody"><p class="hint">Select a sticker to edit it here.</p></div>
+    </section>
+
+    <section class="blk">
+      <h2>Metadata</h2>
+      <div class="meta-out" id="metaOut"></div>
+    </section>
+
+    <section class="blk">
+      <h2>Export</h2>
+      <div class="fmt-tabs" id="fmtTabs">
+        <button type="button" data-fmt="png" class="active">PNG</button>
+        <button type="button" data-fmt="svg">SVG</button>
+        <button type="button" data-fmt="zip">ZIP</button>
+        <button type="button" data-fmt="csv">CSV</button>
+      </div>
+      <label class="fld">File name</label>
+      <input class="txt" id="fileName" type="text" value="sticker-sheet">
+      <button type="button" class="export-main" id="btnExport" style="margin-top:10px">Export sheet PNG · 5000 × 5000</button>
+      <div class="prompt-status" id="exportStatus"></div>
+      <p class="hint">PNG: transparent sheet at 5000 × 5000 px with die-cut borders baked in. SVG: pure outlined paths (text is outlined, never live text). ZIP: one transparent PNG per sticker plus the sheet, SVG and metadata CSV. Borders are part of the artwork; background stays transparent.</p>
+    </section>
+  </aside>
+</div>
+
+<script>
+"use strict";
+/* ================= helpers ================= */
+const $ = id => document.getElementById(id);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const R2 = n => Math.round(n * 100) / 100;
+function mulberry32(a){ return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function hashStr(s){ let h = 2166136261; for(let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function shade(hex, amt){
+  const n = parseInt(hex.slice(1), 16); let r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+  if(amt >= 0){ r += (255 - r) * amt / 100; g += (255 - g) * amt / 100; b += (255 - b) * amt / 100; }
+  else { r *= 1 + amt / 100; g *= 1 + amt / 100; b *= 1 + amt / 100; }
+  return "#" + [r, g, b].map(v => clamp(Math.round(v), 0, 255).toString(16).padStart(2, "0")).join("");
+}
+function circPath(cx, cy, r){ return `M ${R2(cx - r)} ${R2(cy)} a ${R2(r)} ${R2(r)} 0 1 0 ${R2(2 * r)} 0 a ${R2(r)} ${R2(r)} 0 1 0 ${R2(-2 * r)} 0 Z`; }
+function ellPath(cx, cy, rx, ry){ return `M ${R2(cx - rx)} ${R2(cy)} a ${R2(rx)} ${R2(ry)} 0 1 0 ${R2(2 * rx)} 0 a ${R2(rx)} ${R2(ry)} 0 1 0 ${R2(-2 * rx)} 0 Z`; }
+function rrectPath(x, y, w, h, r){ r = Math.min(r, w / 2, h / 2); return `M ${R2(x + r)} ${R2(y)} H ${R2(x + w - r)} A ${R2(r)} ${R2(r)} 0 0 1 ${R2(x + w)} ${R2(y + r)} V ${R2(y + h - r)} A ${R2(r)} ${R2(r)} 0 0 1 ${R2(x + w - r)} ${R2(y + h)} H ${R2(x + r)} A ${R2(r)} ${R2(r)} 0 0 1 ${R2(x)} ${R2(y + h - r)} V ${R2(y + r)} A ${R2(r)} ${R2(r)} 0 0 1 ${R2(x + r)} ${R2(y)} Z`; }
+function shp(t, a, role){ return { t, a, role }; }
+function shapeToPath(s){
+  if(s.t === "C") return circPath(s.a[0], s.a[1], s.a[2]);
+  if(s.t === "E") return ellPath(s.a[0], s.a[1], s.a[2], s.a[3]);
+  if(s.t === "R") return rrectPath(s.a[0], s.a[1], s.a[2], s.a[3], s.a[4]);
+  return s.a[0];
+}
+/* ================= colour words ================= */
+const COLOR_WORDS = {
+  "hot pink":"#ff4d8d", "baby blue":"#a8d4f0", "sky blue":"#56b8e8", "navy blue":"#2b3a67",
+  red:"#e63946", orange:"#f4842b", yellow:"#ffd93b", gold:"#f2b234", green:"#3fa34d",
+  mint:"#63dcb4", teal:"#1b998b", blue:"#3a86ff", navy:"#2b3a67", purple:"#7d53b8",
+  lavender:"#b8a9e8", pink:"#ff7fab", brown:"#8a5a33", cream:"#fdf3d8", white:"#ffffff",
+  black:"#2b2b33", gray:"#9aa5b1", grey:"#9aa5b1", coral:"#ff7f6b", peach:"#ffb38a",
+  turquoise:"#2ec4b6", lime:"#a3d635", olive:"#7a8b3d", maroon:"#8e2f45", beige:"#e8d5b5",
+  terracotta:"#e2725b", sage:"#a8c3a0", lilac:"#cdb4f0", rose:"#f26076", magenta:"#d6339e"
+};
+const COLOR_NAMES = {}; for(const [n, h] of Object.entries(COLOR_WORDS)) if(!COLOR_NAMES[h]) COLOR_NAMES[h] = n;
+
+/* ================= element library =================
+   Every element is original code-drawn paths in a 100x100 box.
+   Roles: main, accent, ink, white, blush, leaf, pop + auto tint/shade of main. */
+function starPath(cx, cy, ro, ri, rot){
+  rot = rot || -90; let d = "";
+  for(let i = 0; i < 10; i++){
+    const r = i % 2 === 0 ? ro : ri, a = (rot + i * 36) * Math.PI / 180;
+    d += (i === 0 ? "M " : "L ") + R2(cx + r * Math.cos(a)) + " " + R2(cy + r * Math.sin(a)) + " ";
+  }
+  return d + "Z";
+}
+const EL = {};
+function defEl(id, name, cat, colors, shapes, opts){
+  EL[id] = Object.assign({ id, name, cat, colors: Object.assign({ ink:"#33313d", blush:"#ffb3c1", white:"#ffffff", pop:"#e63946", leaf:"#3fa34d" }, colors || {}), shapes }, opts || {});
+}
+/* --- animals --- */
+defEl("cat", "Cat", "animals", { main:"#f5a65b", accent:"#ff9fb2" }, [
+  shp("P", ["M21 42 L27 14 L47 29 Z"], "main"), shp("P", ["M79 42 L73 14 L53 29 Z"], "main"),
+  shp("P", ["M26.5 37 L30 22 L42 30 Z"], "accent"), shp("P", ["M73.5 37 L70 22 L58 30 Z"], "accent"),
+  shp("E", [50, 58, 33, 27], "main"),
+  shp("P", ["M37 33 L40 41 L43 33 Z"], "shade"), shp("P", ["M47 31 L50 39 L53 31 Z"], "shade"), shp("P", ["M57 33 L60 41 L63 33 Z"], "shade"),
+  shp("C", [38, 56, 3.2], "ink"), shp("C", [62, 56, 3.2], "ink"),
+  shp("P", ["M46.5 63.5 L53.5 63.5 L50 68 Z"], "accent"),
+  shp("P", ["M13 59 L30 61.5 L30 63.3 L13 62 Z"], "ink"), shp("P", ["M87 59 L70 61.5 L70 63.3 L87 62 Z"], "ink")
+], { face:{ x:50, y:60 }, kw:["kitten", "kitty"] });
+defEl("dog", "Dog", "animals", { main:"#c98d5e", accent:"#ff8fa3" }, [
+  shp("E", [21, 47, 10, 21], "shade"), shp("E", [79, 47, 10, 21], "shade"),
+  shp("E", [50, 54, 30, 27], "main"), shp("E", [64, 45, 9, 8], "shade"),
+  shp("E", [50, 67, 15, 10], "tint"), shp("E", [50, 61, 5.5, 4], "ink"),
+  shp("P", ["M45 71 L55 71 L55 79 Q50 84 45 79 Z"], "accent"),
+  shp("C", [38, 50, 3.2], "ink"), shp("C", [62, 50, 3.2], "ink")
+], { face:{ x:50, y:52 }, kw:["puppy", "doggy"] });
+defEl("bunny", "Bunny", "animals", { main:"#eef1f4", accent:"#ff9fb2" }, [
+  shp("E", [36, 24, 8, 20], "main"), shp("E", [64, 24, 8, 20], "main"),
+  shp("E", [36, 26, 4, 13], "accent"), shp("E", [64, 26, 4, 13], "accent"),
+  shp("E", [50, 62, 30, 26], "main"),
+  shp("C", [39, 58, 3.2], "ink"), shp("C", [61, 58, 3.2], "ink"),
+  shp("P", ["M46.5 66 L53.5 66 L50 70 Z"], "accent"), shp("R", [46.5, 71, 7, 7, 1.5], "white")
+], { face:{ x:50, y:60 }, kw:["rabbit", "bunny rabbit"] });
+defEl("panda", "Panda", "animals", { main:"#ffffff", accent:"#33313d" }, [
+  shp("C", [24, 26, 11], "ink"), shp("C", [76, 26, 11], "ink"),
+  shp("E", [50, 55, 34, 29], "main"),
+  shp("E", [37, 52, 8, 10], "ink"), shp("E", [63, 52, 8, 10], "ink"),
+  shp("C", [37, 52, 2.6], "white"), shp("C", [63, 52, 2.6], "white"),
+  shp("E", [50, 65, 4.5, 3.2], "ink")
+], { face:{ x:50, y:58 }, lockMain: true });
+defEl("bear", "Bear", "animals", { main:"#b07a4a", accent:"#e8c39a" }, [
+  shp("C", [26, 28, 10], "main"), shp("C", [74, 28, 10], "main"),
+  shp("C", [26, 28, 5], "accent"), shp("C", [74, 28, 5], "accent"),
+  shp("C", [50, 56, 30], "main"), shp("E", [50, 66, 14, 10], "tint"),
+  shp("E", [50, 61, 5, 3.6], "ink"),
+  shp("C", [39, 52, 3.2], "ink"), shp("C", [61, 52, 3.2], "ink")
+], { face:{ x:50, y:55 }, kw:["teddy", "teddy bear"] });
+defEl("frog", "Frog", "animals", { main:"#58c472", accent:"#ffd93b" }, [
+  shp("C", [30, 32, 11], "main"), shp("C", [70, 32, 11], "main"),
+  shp("C", [30, 32, 5], "ink"), shp("C", [70, 32, 5], "ink"),
+  shp("C", [31.5, 30.5, 1.8], "white"), shp("C", [71.5, 30.5, 1.8], "white"),
+  shp("E", [50, 58, 36, 27], "main"), shp("E", [50, 69, 20, 13], "tint")
+], { face:{ x:50, y:56 } });
+defEl("owl", "Owl", "animals", { main:"#7d6bb3", accent:"#f4842b" }, [
+  shp("P", ["M24 32 L33 17 L39 33 Z"], "main"), shp("P", ["M76 32 L67 17 L61 33 Z"], "main"),
+  shp("E", [50, 55, 30, 34], "main"),
+  shp("E", [19, 58, 7, 16], "shade"), shp("E", [81, 58, 7, 16], "shade"),
+  shp("E", [50, 67, 17, 20], "tint"),
+  shp("C", [38, 48, 8.5], "white"), shp("C", [62, 48, 8.5], "white"),
+  shp("C", [38, 48, 4], "ink"), shp("C", [62, 48, 4], "ink"),
+  shp("P", ["M45 58 L55 58 L50 65 Z"], "accent"),
+  shp("P", ["M36 90 L42 90 L39 84 Z"], "accent"), shp("P", ["M58 90 L64 90 L61 84 Z"], "accent")
+], { face:{ x:50, y:50 } });
+defEl("fox", "Fox", "animals", { main:"#ef7d3c", accent:"#ffd9a0" }, [
+  shp("P", ["M20 38 L24 12 L44 26 Z"], "main"), shp("P", ["M80 38 L76 12 L56 26 Z"], "main"),
+  shp("P", ["M25 33 L27 20 L39 28 Z"], "ink"), shp("P", ["M75 33 L73 20 L61 28 Z"], "ink"),
+  shp("E", [50, 56, 32, 27], "main"),
+  shp("E", [35, 68, 12, 9], "white"), shp("E", [65, 68, 12, 9], "white"),
+  shp("E", [50, 70, 5, 4], "ink"),
+  shp("C", [38, 52, 3.2], "ink"), shp("C", [62, 52, 3.2], "ink")
+], { face:{ x:50, y:54 } });
+defEl("penguin", "Penguin", "animals", { main:"#3b4a5a", accent:"#f4842b" }, [
+  shp("E", [17, 58, 6, 15], "main"), shp("E", [83, 58, 6, 15], "main"),
+  shp("E", [50, 54, 30, 36], "main"), shp("E", [50, 63, 19, 25], "white"),
+  shp("E", [50, 41, 20, 14], "white"),
+  shp("C", [42, 41, 3], "ink"), shp("C", [58, 41, 3], "ink"),
+  shp("P", ["M44 47 L56 47 L50 54 Z"], "accent"),
+  shp("E", [36, 90, 8, 3.5], "accent"), shp("E", [64, 90, 8, 3.5], "accent")
+], { face:{ x:50, y:44 } });
+defEl("chick", "Chick", "animals", { main:"#ffd93b", accent:"#f4842b" }, [
+  shp("P", ["M43 33 Q50 18 57 33 Q50 27 43 33 Z"], "shade"),
+  shp("C", [50, 58, 28], "main"),
+  shp("E", [23, 60, 7, 12], "shade"), shp("E", [77, 60, 7, 12], "shade"),
+  shp("C", [40, 54, 3.2], "ink"), shp("C", [60, 54, 3.2], "ink"),
+  shp("P", ["M44 60 L56 60 L50 68 Z"], "accent"),
+  shp("P", ["M38 88 L44 88 L41 82 Z"], "accent"), shp("P", ["M56 88 L62 88 L59 82 Z"], "accent")
+], { face:{ x:50, y:52 }, kw:["baby chick", "chicken"] });
+defEl("bat", "Bat", "holiday", { main:"#4a4458", accent:"#b8a9e8" }, [
+  shp("P", ["M38 52 Q22 36 8 44 Q14 52 7 57 Q20 58 24 68 Q30 57 39 60 Z"], "main"),
+  shp("P", ["M62 52 Q78 36 92 44 Q86 52 93 57 Q80 58 76 68 Q70 57 61 60 Z"], "main"),
+  shp("P", ["M40 44 L43 34 L48 42 Z"], "main"), shp("P", ["M60 44 L57 34 L52 42 Z"], "main"),
+  shp("E", [50, 57, 13, 12], "main"),
+  shp("C", [45, 54, 2.4], "white"), shp("C", [55, 54, 2.4], "white"),
+  shp("P", ["M45 63 L48 63 L46.5 67 Z"], "white"), shp("P", ["M52 63 L55 63 L53.5 67 Z"], "white")
+], { kw:["bat"] });
+/* --- food --- */
+defEl("boba", "Boba Tea", "food", { main:"#f3d9b8", accent:"#ff7fab" }, [
+  shp("R", [57, 4, 8, 30, 3], "accent"),
+  shp("P", ["M30 28 L70 28 L66 86 Q65 90 61 90 L39 90 Q35 90 34 86 Z"], "main"),
+  shp("R", [27, 23, 46, 7, 3], "shade"),
+  shp("C", [41, 79, 4.6], "ink"), shp("C", [52, 82, 4.6], "ink"), shp("C", [61, 78, 4.4], "ink"), shp("C", [46, 72, 4], "ink"), shp("C", [57, 71, 3.8], "ink"),
+  shp("R", [36, 36, 5, 34, 2.5], "tint")
+], { face:{ x:50, y:52 }, kw:["boba tea", "bubble tea", "milk tea"] });
+defEl("coffee", "Coffee Cup", "food", { main:"#ffffff", accent:"#8a5a33" }, [
+  shp("P", ["M41 8 Q37 15 41 22 L44.5 22 Q41 15 44.5 9 Z"], "shade"), shp("P", ["M55 8 Q51 15 55 22 L58.5 22 Q55 15 58.5 9 Z"], "shade"),
+  shp("P", ["M70 44 Q89 47 85 61 Q82 73 70 73 L70 65 Q77 65 78 59 Q79 51 70 51 Z"], "main"),
+  shp("R", [25, 32, 46, 52, 6], "main"), shp("E", [48, 32, 23, 6], "accent"),
+  shp("E", [48, 88, 30, 5], "shade"),
+  shp("C", [40, 56, 3], "ink"), shp("C", [56, 56, 3], "ink")
+], { face:{ x:48, y:58 }, kw:["coffee", "coffee cup", "mug"] });
+defEl("donut", "Donut", "food", { main:"#f2a65a", accent:"#ff7fab" }, [
+  shp("P", [circPath(50, 52, 33) + " " + circPath(50, 52, 10.5)], "main"),
+  shp("P", [circPath(50, 52, 29) + " " + circPath(50, 52, 10.5)], "accent"),
+  shp("C", [30, 34, 4.5], "accent"), shp("C", [70, 34, 4.5], "accent"), shp("C", [26, 58, 4.5], "accent"), shp("C", [74, 58, 4.5], "accent"), shp("C", [40, 76, 4.5], "accent"), shp("C", [62, 75, 4.5], "accent"),
+  shp("P", ["M33 40 L40 42 L39 45 L32 43 Z"], "white"), shp("P", ["M58 30 L65 32 L64 35 L57 33 Z"], "white"), shp("P", ["M62 62 L69 64 L68 67 L61 65 Z"], "pop"), shp("P", ["M34 62 L41 64 L40 67 L33 65 Z"], "pop")
+], { face:{ x:50, y:36 }, kw:["doughnut"] });
+defEl("cupcake", "Cupcake", "food", { main:"#ff9fb2", accent:"#7d53b8" }, [
+  shp("P", ["M50 12 Q74 20 71 36 Q79 48 65 51 L35 51 Q21 48 29 36 Q26 20 50 12 Z"], "main"),
+  shp("C", [50, 13, 6], "pop"),
+  shp("P", ["M37 40 L42 42 L41 45 L36 43 Z"], "white"), shp("P", ["M56 30 L63 32 L62 35 L55 33 Z"], "white"), shp("P", ["M58 44 L65 46 L64 49 L57 47 Z"], "accent"),
+  shp("P", ["M32 52 L68 52 L62 88 L38 88 Z"], "accent"),
+  shp("P", ["M41 54 L43 86 L46 86 L45 54 Z"], "shade"), shp("P", ["M54 54 L55 86 L58 86 L59 54 Z"], "shade")
+], { face:{ x:50, y:36 }, kw:["muffin"] });
+defEl("pizza", "Pizza Slice", "food", { main:"#f7c65c", accent:"#e08b3e" }, [
+  shp("P", ["M50 93 L23 29 Q50 19 77 29 Z"], "main"),
+  shp("P", ["M23 29 Q50 19 77 29 L72.5 39.5 Q50 30 27.5 39.5 Z"], "accent"),
+  shp("C", [50, 33, 3.4], "main"), shp("C", [38, 42, 3], "main"), shp("C", [63, 44, 3], "main"),
+  shp("C", [43, 52, 6], "pop"), shp("C", [59, 63, 6], "pop"), shp("C", [48, 76, 5.4], "pop"),
+  shp("P", ["M56 48 Q62 44 64 50 Q58 54 56 48 Z"], "leaf")
+], { face:{ x:50, y:56 }, kw:["pizza slice"] });
+defEl("avocado", "Avocado", "food", { main:"#2f7d3c", accent:"#8a5a33" }, [
+  shp("P", ["M50 6 Q67 6 69 29 Q85 43 85 62 Q85 89 50 93 Q15 89 15 62 Q15 43 31 29 Q33 6 50 6 Z"], "main"),
+  shp("P", ["M50 14 Q62 14 63.5 31 Q77 43 77 61 Q77 83 50 86 Q23 83 23 61 Q23 43 36.5 31 Q38 14 50 14 Z"], "tint"),
+  shp("C", [50, 63, 13], "accent"), shp("E", [45, 58, 4.5, 6], "shade")
+], { face:{ x:50, y:40 } });
+defEl("strawberry", "Strawberry", "food", { main:"#ef476f", accent:"#3fa34d" }, [
+  shp("P", ["M29 29 Q38 10 50 25 Q62 10 71 29 Q61 34 50 29 Q39 34 29 29 Z"], "leaf"),
+  shp("P", ["M50 91 Q19 72 21.5 44 Q24 25 50 25 Q76 25 78.5 44 Q81 72 50 91 Z"], "main"),
+  shp("E", [38, 46, 2, 3.2], "tint"), shp("E", [56, 42, 2, 3.2], "tint"), shp("E", [47, 56, 2, 3.2], "tint"), shp("E", [63, 56, 2, 3.2], "tint"), shp("E", [38, 64, 2, 3.2], "tint"), shp("E", [54, 70, 2, 3.2], "tint")
+], { face:{ x:50, y:48 } });
+defEl("icecream", "Ice Cream", "food", { main:"#ff9fb2", accent:"#e0a458" }, [
+  shp("P", ["M31 50 L69 50 L50 92 Z"], "accent"),
+  shp("P", ["M38 58 L58 74 L55 78 L35 62 Z"], "shade"), shp("P", ["M62 58 L45 74 L42 70 L59 54 Z"], "shade"),
+  shp("C", [35, 47, 12], "main"), shp("C", [65, 47, 12], "main"), shp("C", [50, 36, 20], "main"),
+  shp("C", [50, 15, 5.5], "pop"),
+  shp("P", ["M40 30 L46 32 L45 35 L39 33 Z"], "white"), shp("P", ["M56 40 L62 42 L61 45 L55 43 Z"], "pop")
+], { face:{ x:50, y:37 }, kw:["ice cream", "icecream", "cone"] });
+defEl("watermelon", "Watermelon", "food", { main:"#ff5d73", accent:"#3fa34d" }, [
+  shp("P", ["M11 36 A39 39 0 0 0 89 36 Z"], "leaf"),
+  shp("P", ["M18 36 A32 32 0 0 0 82 36 Z"], "white"),
+  shp("P", ["M24.5 36 A25.5 25.5 0 0 0 75.5 36 Z"], "main"),
+  shp("E", [41, 50, 1.9, 2.8], "ink"), shp("E", [53, 56, 1.9, 2.8], "ink"), shp("E", [62, 47, 1.9, 2.8], "ink")
+], { face:{ x:50, y:44 }, kw:["melon"] });
+defEl("cookie", "Cookie", "food", { main:"#d99a55", accent:"#8a5a33" }, [
+  shp("C", [50, 52, 33], "main"),
+  shp("C", [36, 40, 4.4], "ink"), shp("C", [60, 34, 3.8], "ink"), shp("C", [66, 56, 4.4], "ink"), shp("C", [40, 64, 3.8], "ink"), shp("C", [54, 50, 3.2], "ink"), shp("C", [30, 56, 3], "ink"), shp("C", [58, 72, 3.4], "ink")
+], { face:{ x:50, y:44 }, kw:["biscuit"] });
+/* --- nature --- */
+defEl("cactus", "Cactus", "nature", { main:"#3fa34d", accent:"#e2725b" }, [
+  shp("R", [26, 25, 11, 24, 5.5], "main"), shp("R", [31, 42, 13, 10, 5], "main"),
+  shp("R", [60, 31, 10, 18, 5], "main"), shp("R", [56, 42, 12, 9, 4.5], "main"),
+  shp("R", [42, 15, 16, 50, 8], "main"),
+  shp("C", [50, 13, 5], "pop"),
+  shp("R", [29, 59, 42, 9, 3], "shade"), shp("P", ["M32 68 L68 68 L64 90 L36 90 Z"], "accent")
+], { face:{ x:50, y:42 }, kw:["succulent"] });
+defEl("leaf", "Leaf", "nature", { main:"#3fa34d", accent:"#2f7d3c" }, [
+  shp("P", ["M50 5 Q85 29 79 61 Q73 91 50 95 Q27 91 21 61 Q15 29 50 5 Z"], "main"),
+  shp("P", ["M50 12 L50 92 L46.5 92 Q47 50 46.5 14 Z"], "shade"),
+  shp("P", ["M30 34 Q38 40 36 50 Q28 44 30 34 Z"], "shade"), shp("P", ["M70 34 Q62 40 64 50 Q72 44 70 34 Z"], "shade"),
+  shp("P", ["M28 58 Q37 63 36 73 Q27 68 28 58 Z"], "shade"), shp("P", ["M72 58 Q63 63 64 73 Q73 68 72 58 Z"], "shade")
+], { kw:["monstera", "plant leaf"] });
+defEl("flower", "Flower", "nature", { main:"#ffd93b", accent:"#ff7fab" }, [
+  shp("E", [50, 29, 10.5, 16], "accent"), shp("E", [50, 29, 10.5, 16], "accent"),
+  shp("E", [50, 29, 10.5, 16], "accent"), shp("E", [50, 29, 10.5, 16], "accent"),
+  shp("E", [50, 29, 10.5, 16], "accent"), shp("E", [50, 29, 10.5, 16], "accent"),
+  shp("E", [31, 85, 10, 5], "leaf"), shp("E", [69, 85, 10, 5], "leaf"),
+  shp("C", [50, 52, 12], "main")
+], { face:{ x:50, y:52 }, kw:["daisy", "blossom"] });
+/* petal rotations applied in library post-pass below */
+defEl("mushroom", "Mushroom", "nature", { main:"#e63946", accent:"#fdf3d8" }, [
+  shp("P", ["M39 52 L61 52 L65 83 Q50 90 35 83 Z"], "accent"),
+  shp("P", ["M15 52 Q17 20 50 18 Q83 20 85 52 Q67 61 50 56 Q33 61 15 52 Z"], "main"),
+  shp("C", [34, 36, 5], "white"), shp("C", [59, 29, 6], "white"), shp("C", [67, 43, 4], "white"), shp("C", [45, 44, 3.4], "white")
+], { face:{ x:50, y:70 }, kw:["toadstool"] });
+defEl("rainbow", "Rainbow", "nature", { main:"#ffd93b", accent:"#f4842b" }, [
+  shp("P", ["M12 62 A38 38 0 0 1 88 62 Z M19 62 A31 31 0 0 1 81 62 Z"], "pop"),
+  shp("P", ["M19 62 A31 31 0 0 1 81 62 Z M26 62 A24 24 0 0 1 74 62 Z"], "accent"),
+  shp("P", ["M26 62 A24 24 0 0 1 74 62 Z M33 62 A17 17 0 0 1 67 62 Z"], "main"),
+  shp("C", [15, 63, 10], "white"), shp("C", [27, 67, 8.5], "white"), shp("C", [85, 63, 10], "white"), shp("C", [73, 67, 8.5], "white"),
+  shp("E", [50, 68, 26, 8], "white")
+], { kw:["rainbow"] });
+defEl("cloud", "Cloud", "nature", { main:"#ffffff", accent:"#56b8e8" }, [
+  shp("C", [33, 60, 14], "main"), shp("C", [52, 50, 18], "main"), shp("C", [68, 60, 13], "main"),
+  shp("R", [21, 56, 60, 17, 8], "main"),
+  shp("P", ["M33 80 Q38 88 33 94 Q28 88 33 80 Z"], "accent"), shp("P", ["M51 82 Q56 90 51 96 Q46 90 51 82 Z"], "accent"), shp("P", ["M67 80 Q72 88 67 94 Q62 88 67 80 Z"], "accent")
+], { face:{ x:52, y:55 }, kw:["rain cloud"], lockMain: true });
+defEl("sun", "Sun", "nature", { main:"#ffd93b", accent:"#f4842b" }, [
+  shp("P", ["M50 2 L57 19 L43 19 Z"], "accent"), shp("P", ["M50 2 L57 19 L43 19 Z"], "accent"),
+  shp("P", ["M50 2 L57 19 L43 19 Z"], "accent"), shp("P", ["M50 2 L57 19 L43 19 Z"], "accent"),
+  shp("P", ["M50 2 L57 19 L43 19 Z"], "accent"), shp("P", ["M50 2 L57 19 L43 19 Z"], "accent"),
+  shp("P", ["M50 2 L57 19 L43 19 Z"], "accent"), shp("P", ["M50 2 L57 19 L43 19 Z"], "accent"),
+  shp("C", [50, 50, 24], "main")
+], { face:{ x:50, y:50 }, kw:["sunshine"] });
+defEl("moon", "Moon & Star", "nature", { main:"#ffd93b", accent:"#f4842b" }, [
+  shp("P", [circPath(46, 54, 36) + " " + circPath(66, 40, 30)], "main"),
+  shp("P", [starPath(74, 66, 11, 4.6)], "accent"),
+  shp("C", [30, 44, 3], "ink"), shp("P", ["M22 60 Q30 66 38 61 L38 65 Q29 71 21 64 Z"], "ink")
+], { kw:["moon", "crescent", "crescent moon", "night"] });
+defEl("tree", "Pine Tree", "nature", { main:"#3fa34d", accent:"#8a5a33" }, [
+  shp("R", [45, 78, 10, 13, 2], "accent"),
+  shp("P", ["M50 6 L66 32 L57 32 L72 54 L62 54 L76 76 L24 76 L38 54 L28 54 L43 32 L34 32 Z"], "main"),
+  shp("P", ["M50 6 L66 32 L57 32 L72 54 L62 54 L76 76 L50 76 Z"], "shade")
+], { kw:["pine", "pine tree", "evergreen"] });
+defEl("snowflake", "Snowflake", "nature", { main:"#7cc4ea", accent:"#56b8e8" }, [
+  shp("R", [47.75, 12, 4.5, 76, 2.25], "main"), shp("R", [47.75, 12, 4.5, 76, 2.25], "main"), shp("R", [47.75, 12, 4.5, 76, 2.25], "main"),
+  shp("C", [50, 12.5, 3.1], "main"), shp("C", [50, 12.5, 3.1], "main"), shp("C", [50, 12.5, 3.1], "main"), shp("C", [50, 12.5, 3.1], "main"), shp("C", [50, 12.5, 3.1], "main"), shp("C", [50, 12.5, 3.1], "main"),
+  shp("P", ["M50 22 L41.5 31 L45.5 31 L50 26 L54.5 31 L58.5 31 Z"], "main"), shp("P", ["M50 22 L41.5 31 L45.5 31 L50 26 L54.5 31 L58.5 31 Z"], "main"), shp("P", ["M50 22 L41.5 31 L45.5 31 L50 26 L54.5 31 L58.5 31 Z"], "main"), shp("P", ["M50 22 L41.5 31 L45.5 31 L50 26 L54.5 31 L58.5 31 Z"], "main"), shp("P", ["M50 22 L41.5 31 L45.5 31 L50 26 L54.5 31 L58.5 31 Z"], "main"), shp("P", ["M50 22 L41.5 31 L45.5 31 L50 26 L54.5 31 L58.5 31 Z"], "main"),
+  shp("C", [50, 50, 4.5], "white")
+], { kw:["snow", "winter"] });
+/* --- icons / objects --- */
+defEl("heart", "Heart", "icons", { main:"#ef476f", accent:"#ff8fab" }, [
+  shp("P", ["M50 86 Q13 59 15.5 34 Q17.5 15 36 15 Q46.5 15 50 28 Q53.5 15 64 15 Q82.5 15 84.5 34 Q87 59 50 86 Z"], "main"),
+  shp("E", [31, 31, 5.5, 8.5], "white")
+], { face:{ x:50, y:44 }, kw:["love"] });
+defEl("star", "Star", "icons", { main:"#ffd93b", accent:"#f4842b" }, [
+  shp("P", [starPath(50, 52, 38, 16)], "main")
+], { face:{ x:50, y:52 } });
+defEl("arrow", "Arrow", "icons", { main:"#3a86ff", accent:"#56b8e8" }, [
+  shp("P", ["M12 43 L57 43 L57 29 L89 50 L57 71 L57 57 L12 57 Z"], "main")
+], { kw:["arrow right", "pointer"] });
+defEl("book", "Book", "icons", { main:"#3a86ff", accent:"#e63946" }, [
+  shp("R", [28, 17, 45, 66, 5], "main"), shp("R", [28, 17, 10, 66, 4], "shade"),
+  shp("R", [36, 23, 33, 54, 3], "white"),
+  shp("P", ["M57 23 L66 23 L66 43 L61.5 38 L57 43 Z"], "pop"),
+  shp("P", ["M42 40 L62 40 L62 44 L42 44 Z"], "shade"), shp("P", ["M42 52 L62 52 L62 56 L42 56 Z"], "shade")
+], { kw:["reading", "notebook"] });
+defEl("pencil", "Pencil", "icons", { main:"#ffd93b", accent:"#ff7fab" }, [
+  shp("R", [40, 11, 20, 10, 3], "accent"), shp("R", [40, 20, 20, 5, 2], "shade"),
+  shp("R", [40, 25, 20, 48, 2], "main"),
+  shp("P", ["M40 73 L60 73 L50 91 Z"], "tint"), shp("P", ["M46.5 84.5 L53.5 84.5 L50 91 Z"], "ink")
+], { kw:["pen", "drawing"] });
+defEl("music", "Music Note", "icons", { main:"#7d53b8", accent:"#b8a9e8" }, [
+  shp("P", ["M45 28 L79 21 L79 32 L45 39 Z"], "main"),
+  shp("R", [42, 28, 4.5, 44, 2], "main"), shp("R", [75.5, 21, 4.5, 40, 2], "main"),
+  shp("E", [36, 74, 9.5, 7], "main"), shp("E", [69, 67, 9.5, 7], "main")
+], { kw:["music note", "note", "song"] });
+defEl("balloon", "Balloon", "icons", { main:"#e63946", accent:"#f4842b" }, [
+  shp("E", [50, 37, 24, 28], "main"), shp("E", [40, 27, 6.5, 10], "white"),
+  shp("P", ["M46 66 L54 66 L50 74 Z"], "shade"),
+  shp("P", ["M50 74 Q43 82 49 88 Q55 93 49 99 L46.5 99 Q52 93 46.5 87.5 Q41 81 47 73.5 Z"], "shade")
+], { kw:["party balloon"] });
+defEl("gift", "Gift Box", "icons", { main:"#7d53b8", accent:"#f2b234" }, [
+  shp("E", [37, 25, 10, 6], "accent"), shp("E", [63, 25, 10, 6], "accent"),
+  shp("R", [24, 43, 52, 44, 4], "main"), shp("R", [19, 31, 62, 14, 4], "accent"),
+  shp("R", [45, 31, 10, 56, 2], "accent")
+], { kw:["gift", "present", "gift box", "birthday"] });
+defEl("crown", "Crown", "icons", { main:"#f2b234", accent:"#e08b3e" }, [
+  shp("P", ["M21 71 L17 33 L36 47 L50 25 L64 47 L83 33 L79 71 Z"], "main"),
+  shp("R", [21, 71, 58, 9, 3.5], "shade"),
+  shp("C", [50, 58, 4.4], "pop"), shp("C", [33, 62, 3.4], "accent"), shp("C", [67, 62, 3.4], "accent")
+], { kw:["king", "queen", "royal"] });
+defEl("lightning", "Lightning", "icons", { main:"#ffd93b", accent:"#f4842b" }, [
+  shp("P", ["M55 5 L23 55 L41 55 L35 95 L75 40 L55 40 Z"], "main")
+], { kw:["bolt", "lightning bolt", "thunder"] });
+/* --- holiday --- */
+defEl("pumpkin", "Pumpkin", "holiday", { main:"#f4842b", accent:"#3fa34d" }, [
+  shp("P", ["M46 33 Q48 19 59 16 L61 23 Q53 25 52.5 33 Z"], "leaf"),
+  shp("E", [50, 59, 35, 27], "main"),
+  shp("P", ["M35 35 Q29 59 35 83 L38.5 83 Q33 59 38.5 35 Z"], "shade"), shp("P", ["M65 35 Q71 59 65 83 L61.5 83 Q67 59 61.5 35 Z"], "shade"),
+  shp("P", ["M31 53 L40 42 L49 53 Z"], "ink"), shp("P", ["M51 53 L60 42 L69 53 Z"], "ink"),
+  shp("P", ["M29 66 L37 72.5 L43.5 66 L50 73.5 L56.5 66 L63 72.5 L71 66 L68.5 77 L31.5 77 Z"], "ink")
+], { kw:["halloween pumpkin", "jack o lantern"] });
+defEl("ghost", "Ghost", "holiday", { main:"#ffffff", accent:"#b8a9e8" }, [
+  shp("P", ["M27 88 L27 45 Q27 19 50 19 Q73 19 73 45 L73 88 L62.5 77 L54 88 L46 77 L37.5 88 Z"], "main"),
+  shp("C", [41, 46, 3.6], "ink"), shp("C", [59, 46, 3.6], "ink"),
+  shp("E", [50, 58, 4.4, 5.6], "ink"),
+  shp("E", [33, 56, 5, 3.2], "blush"), shp("E", [67, 56, 5, 3.2], "blush")
+], { kw:["halloween ghost", "spooky"], lockMain: true });
+defEl("xmastree", "Christmas Tree", "holiday", { main:"#3fa34d", accent:"#8a5a33" }, [
+  shp("R", [45, 78, 10, 12, 2], "accent"),
+  shp("P", ["M50 14 L66 36 L57 36 L72 56 L62 56 L76 78 L24 78 L38 56 L28 56 L43 36 L34 36 Z"], "main"),
+  shp("P", [starPath(50, 11, 8.5, 3.6)], "pop"),
+  shp("C", [42, 48, 3.2], "pop"), shp("C", [58, 52, 3.2], "white"), shp("C", [48, 64, 3.2], "pop"), shp("C", [62, 68, 3], "white"), shp("C", [36, 62, 3], "white")
+], { kw:["christmas tree", "xmas tree", "xmas"] });
+defEl("snowman", "Snowman", "holiday", { main:"#ffffff", accent:"#e63946" }, [
+  shp("P", ["M24 62 Q14 56 12 46 L15 44 Q18 53 27 57 Z"], "shade"), shp("P", ["M76 62 Q86 56 88 46 L85 44 Q82 53 73 57 Z"], "shade"),
+  shp("C", [50, 69, 21], "main"), shp("C", [50, 38, 14.5], "main"),
+  shp("R", [35, 15, 30, 6, 2.5], "ink"), shp("R", [41, 3, 18, 13, 2], "ink"),
+  shp("C", [45, 36, 2.2], "ink"), shp("C", [55, 36, 2.2], "ink"),
+  shp("P", ["M50 40 L65 43.5 L50 46.5 Z"], "pop"),
+  shp("R", [33.5, 49, 33, 7.5, 3.5], "accent"), shp("R", [58, 53, 8, 17, 3.5], "accent"),
+  shp("C", [50, 64, 2.2], "ink"), shp("C", [50, 73, 2.2], "ink")
+], { kw:["christmas snowman"], lockMain: true });
+defEl("egg", "Easter Egg", "holiday", { main:"#b8a9e8", accent:"#ff7fab" }, [
+  shp("E", [50, 54, 26, 35], "main"),
+  shp("P", ["M27 47 L35 39 L43 47 L51 39 L59 47 L67 39 L73 44 L73 51 L65 44 L57 52 L49 44 L41 52 L33 44 L27 51 Z"], "accent"),
+  shp("C", [38, 63, 3.4], "white"), shp("C", [52, 68, 3.4], "white"), shp("C", [64, 61, 3.4], "white"), shp("C", [45, 79, 3.2], "accent"), shp("C", [59, 80, 3.2], "white"),
+  shp("C", [50, 28, 3.2], "white")
+], { kw:["easter egg", "easter"] });
+/* --- faces --- */
+defEl("happyface", "Happy Face", "faces", { main:"#ffd93b", accent:"#f4842b" }, [
+  shp("C", [50, 52, 34], "main"),
+  shp("C", [38, 46, 4], "ink"), shp("C", [62, 46, 4], "ink"),
+  shp("P", ["M31 58 Q50 78 69 58 L69 65 Q50 85 31 65 Z"], "ink"),
+  shp("E", [29, 56, 6, 3.6], "blush"), shp("E", [71, 56, 6, 3.6], "blush")
+], { kw:["happy face", "smiley", "smile", "emoji"] });
+defEl("winkface", "Wink Face", "faces", { main:"#ffd93b", accent:"#f4842b" }, [
+  shp("C", [50, 52, 34], "main"),
+  shp("C", [37, 46, 4], "ink"), shp("R", [56, 44.5, 13, 4, 2], "ink"),
+  shp("P", ["M34 60 Q50 74 66 59 L68 65 Q52 81 35 66 Z"], "ink"),
+  shp("E", [28, 56, 6, 3.6], "blush"), shp("E", [72, 56, 6, 3.6], "blush")
+], { kw:["wink face", "wink", "winking"] });
+defEl("sleepyface", "Sleepy Face", "faces", { main:"#ffd93b", accent:"#7d53b8" }, [
+  shp("C", [50, 52, 34], "main"),
+  shp("P", ["M29 47 Q37 53 45 47 L45 51.5 Q37 57 29 51.5 Z"], "ink"), shp("P", ["M55 47 Q63 53 71 47 L71 51.5 Q63 57 55 51.5 Z"], "ink"),
+  shp("E", [50, 64, 4.6, 3.6], "ink"),
+  shp("P", ["M66 8 L80 8 L71 17 L81 17 L81 22 L65 22 L65 18 L74 13 L66 13 Z"], "accent")
+], { kw:["sleepy face", "sleepy", "tired"] });
+defEl("loveface", "Love Face", "faces", { main:"#ffd93b", accent:"#ef476f" }, [
+  shp("C", [50, 52, 34], "main"),
+  shp("P", ["M37 55 Q27 46 28.5 38.5 Q30 32.5 36 33.5 Q39.5 34 40.5 37.5 Q41.5 34 45 33.5 Q51 32.5 52.5 38.5 Q54 46 44 55 Q40.5 58 37 55 Z"], "pop"),
+  shp("P", ["M63 55 Q53 46 54.5 38.5 Q56 32.5 62 33.5 Q65.5 34 66.5 37.5 Q67.5 34 71 33.5 Q77 32.5 78.5 38.5 Q80 46 70 55 Q66.5 58 63 55 Z"], "pop"),
+  shp("P", ["M35 62 Q50 75 65 62 L66.5 67.5 Q51 81 36.5 67.5 Z"], "ink"),
+  shp("E", [28, 58, 6, 3.6], "blush"), shp("E", [72, 58, 6, 3.6], "blush")
+], { kw:["love face", "heart eyes", "in love"] });
+/* post-pass: rotations for flower petals + sun rays + snowflake arms */
+(function(){
+  const fl = EL.flower.shapes; for(let i = 0; i < 6; i++) fl[i].tr = `rotate(${i * 60} 50 52)`;
+  fl[6].tr = "rotate(-28 31 85)"; fl[7].tr = "rotate(28 69 85)";
+  const sn = EL.sun.shapes; for(let i = 0; i < 8; i++) sn[i].tr = `rotate(${i * 45} 50 50)`;
+  const sf = EL.snowflake.shapes;
+  sf[1].tr = "rotate(60 50 50)"; sf[2].tr = "rotate(120 50 50)";
+  for(let i = 0; i < 6; i++){ sf[3 + i].tr = `rotate(${i * 60} 50 50)`; sf[9 + i].tr = `rotate(${i * 60} 50 50)`; }
+  const dn = EL.donut.shapes; dn[0].fr = "evenodd"; dn[1].fr = "evenodd";
+  const rb = EL.rainbow.shapes; rb[0].fr = "evenodd"; rb[1].fr = "evenodd"; rb[2].fr = "evenodd";
+  const mn = EL.moon.shapes; mn[0].fr = "evenodd";
+})();
+const CATEGORIES = {
+  animals: ["cat", "dog", "bunny", "panda", "bear", "frog", "owl", "fox", "penguin", "chick"],
+  food: ["boba", "coffee", "donut", "cupcake", "pizza", "avocado", "strawberry", "icecream", "watermelon", "cookie"],
+  nature: ["cactus", "leaf", "flower", "mushroom", "rainbow", "cloud", "sun", "moon", "tree", "snowflake"],
+  icons: ["heart", "star", "arrow", "book", "pencil", "music", "balloon", "gift", "crown", "lightning"],
+  holiday: ["pumpkin", "ghost", "xmastree", "snowman", "egg", "bat"],
+  faces: ["happyface", "winkface", "sleepyface", "loveface"],
+  christmas: ["snowman", "xmastree", "gift", "snowflake", "star"],
+  halloween: ["pumpkin", "ghost", "bat", "moon"],
+  plants: ["cactus", "leaf", "mushroom", "flower"]
+};
+/* cute face overlay (eyes are already drawn; adds smile + blush) */
+function faceOverlayShapes(a){
+  return [
+    shp("E", [a.x - 13.5, a.y + 4.5, 4.6, 2.8], "blush"), shp("E", [a.x + 13.5, a.y + 4.5, 4.6, 2.8], "blush"),
+    shp("P", [`M ${R2(a.x - 5.5)} ${R2(a.y + 3)} Q ${R2(a.x)} ${R2(a.y + 8.5)} ${R2(a.x + 5.5)} ${R2(a.y + 3)} L ${R2(a.x + 5.5)} ${R2(a.y + 5.6)} Q ${R2(a.x)} ${R2(a.y + 11)} ${R2(a.x - 5.5)} ${R2(a.y + 5.6)} Z`], "ink")
+  ];
+}
+function resolveRole(st, role){
+  const c = st.colors;
+  if(role === "tint") return c.tint || shade(c.main, 48);
+  if(role === "shade") return c.shade || shade(c.main, -22);
+  return c[role] || "#33313d";
+}
+function elementShapes(st){
+  const def = EL[st.el]; let shapes = def.shapes.slice();
+  if(st.style === "cute" && def.face) shapes = shapes.concat(faceOverlayShapes(def.face));
+  return shapes;
+}
+function styledFill(st, role){
+  if(st.style === "outline") return "none";
+  if(st.style === "duotone"){
+    const m = st.colors.main;
+    if(role === "main") return m;
+    if(role === "accent") return shade(m, -28);
+    if(role === "tint") return shade(m, 55);
+    if(role === "shade") return shade(m, -45);
+    if(role === "white") return shade(m, 82);
+    if(role === "blush") return shade(m, 40);
+    return shade(m, -60);
+  }
+  return resolveRole(st, role);
+}
+/* ================= fonts =================
+   Static TTF builds (@expo-google-fonts via jsDelivr, CORS-open) drive
+   opentype.js outlining for word stickers. The embedded catalogue index
+   (1,961 Google Fonts families) makes EVERY family searchable and loadable
+   by name — fonts.google.com/metadata and gwfh are CORS-blocked in real
+   browsers and are deliberately NOT used. */
+const GFONT_INDEX = ["ABeeZee:4","ADLaM Display:4","AR One Sans:4567","Abel:4","Abhaya Libre:45678","Aboreto:4","Abril Fatface:4","Abyssinica SIL:4","Aclonica:4","Acme:4","Actor:4","Adamina:4","Advent Pro:123456789","Afacad Flux:123456789","Afacad:4567","Agbalumo:4","Agdasima:47","Agrave Pro:1234567","Agu Display:4","Aguafina Script:4","Akatab:456789","Akaya Kanadaka:4","Akaya Telivigala:4","Akronim:4","Akshar:34567","Akt:123456789","Aladin:4","Alan Sans:3456789","Alata:4","Alatsi:4","Albert Sans:123456789","Aldrich:4","Alef:47","Alegreya SC:45789","Alegreya Sans SC:1345789","Alegreya Sans:1345789","Alegreya:456789","Aleo:123456789","Alex Brush:4","Alexandria:123456789","Alfa Slab One:4","Alice:4","Alien Block:4","Alike Angular:4","Alike:4","Alkalami:4","Alkatra:4567","Allan:47","Allerta Stencil:4","Allerta:4","Allison:4","Allkin:4","Allura:4","Almarai:3478","Almendra Display:4","Almendra SC:4","Almendra:47","Alumni Sans Collegiate One:4","Alumni Sans Inline One:4","Alumni Sans Pinstripe:4","Alumni Sans SC:123456789","Alumni Sans:123456789","Alyamama:3456789","Amarante:4","Amaranth:47","Amarna:1234567","Amatic SC:47","Amethysta:4","Amiko:467","Amiri Quran:4","Amiri:47","Amita:47","Anaheim:45678","Ancizar Sans:123456789","Ancizar Serif:3456789","Andada Pro:45678","Andika:47","Anek Bangla:12345678","Anek Devanagari:12345678","Anek Gujarati:12345678","Anek Gurmukhi:12345678","Anek Kannada:12345678","Anek Latin:12345678","Anek Malayalam:12345678","Anek Odia:12345678","Anek Tamil:12345678","Anek Telugu:12345678","Angkor:4","Annapurna SIL:47","Annie Use Your Telescope:4","Anonymous Pro:47","Anta:4","Antic Didone:4","Antic Slab:4","Antic:4","Anton SC:4","Anton:4","Antonio:1234567","Anuphan:1234567","Anybody:123456789","Aoboshi One:4","Arapey:4","Arbutus Slab:4","Arbutus:4","Architects Daughter:4","Archivo Black:4","Archivo Narrow:4567","Archivo:123456789","Are You Serious:4","Aref Ruqaa Ink:47","Aref Ruqaa:47","Arima:1234567","Arimo:4567","Arizonia:4","Armata:4","Arsenal SC:47","Arsenal:47","Artifika:4","Arvo:47","Arya:47","Asap Condensed:23456789","Asap Sharp:123456789","Asap:123456789","Asar:4","Asimovian:4","Asset:4","Assistant:2345678","Asta Sans:345678","Astloch:47","Asul:47","Athiti:234567","Atkinson Hyperlegible Mono:2345678","Atkinson Hyperlegible Next:2345678","Atkinson Hyperlegible:47","Atma:34567","Atomic Age:4","Aubrey:4","Audiowide:4","Autour One:4","Average Sans:4","Average:4","Averia Gruesa Libre:4","Averia Libre:347","Averia Sans Libre:347","Averia Serif Libre:347","Azeret Mono:123456789","B612 Mono:47","B612:47","BBH Bartle:4","BBH Bogle:4","BBH Hegarty:4","BIZ UDGothic:47","BIZ UDMincho:47","BIZ UDPGothic:47","BIZ UDPMincho:47","BJCree:4567","Babylonica:4","Bacasime Antique:4","Bad Script:4","Badeen Display:4","Bagel Fat One:4","Bahiana:4","Bahianita:4","Bai Jamjuree:234567","Bakbak One:4","Ballet:4","Baloo 2:45678","Baloo Bhai 2:45678","Baloo Bhaijaan 2:45678","Baloo Bhaina 2:45678","Baloo Chettan 2:45678","Baloo Da 2:45678","Baloo Paaji 2:45678","Baloo Tamma 2:45678","Baloo Tammudu 2:45678","Baloo Thambi 2:45678","Balsamiq Sans:47","Balthazar:4","Bangers:4","Barlow Condensed:123456789","Barlow Semi Condensed:123456789","Barlow:123456789","Barriecito:4","Barrio:4","Basic:4","Baskervville SC:4567","Baskervville:4567","Battambang:13479","Baumans:4","Bayon:4","Be Vietnam Pro:123456789","Beau Rivage:4","Bebas Neue:4","Beiruti:23456789","Belanosima:467","Belgrano:4","Bellefair:4","Belleza:4","Bellota Text:347","Bellota:347","BenchNine:347","Benne:4","Bentham:4","Berkshire Swash:4","Besley:456789","Betania Patmos GDL:4","Betania Patmos In GDL:4","Betania Patmos In:4","Betania Patmos:4","Beth Ellen:4","Bevan:4","BhuTuka Expanded One:4","Big Shoulders Inline:123456789","Big Shoulders Stencil:123456789","Big Shoulders:123456789","Bigelow Rules:4","Bigshot One:4","Bilbo Swash Caps:4","Bilbo:4","BioRhyme Expanded:23478","BioRhyme:2345678","Birthstone Bounce:45","Birthstone:4","Biryani:2346789","Bitcount Grid Double Ink:123456789","Bitcount Grid Double:123456789","Bitcount Grid Single Ink:123456789","Bitcount Grid Single:123456789","Bitcount Ink:123456789","Bitcount Prop Double Ink:123456789","Bitcount Prop Double:123456789","Bitcount Prop Single Ink:123456789","Bitcount Prop Single:123456789","Bitcount Single Ink:123456789","Bitcount Single:123456789","Bitcount:123456789","Bitter:123456789","Black And White Picture:4","Black Han Sans:4","Black Ops One:4","Blaka Hollow:4","Blaka Ink:4","Blaka:4","Blinker:12346789","Bodoni Moda SC:456789","Bodoni Moda:456789","Bokor:4","Boldonse:4","Bona Nova SC:47","Bona Nova:47","Bonbon:4","Bonheur Royale:4","Boogaloo:4","Borel:4","Bowlby One SC:4","Bowlby One:4","Bpmf Huninn:4","Bpmf Iansui:4","Bpmf Zihi Kai Std:4","Braah One:4","Brawler:47","Bree Serif:4","Bricolage Grotesque:2345678","Bruno Ace SC:4","Bruno Ace:4","Brygada 1918:4567","Bubblegum Sans:4","Bubbler One:4","Buda:3","Buenard:4567","Bungee Hairline:4","Bungee Inline:4","Bungee Outline:4","Bungee Shade:4","Bungee Spice:4","Bungee Tint:4","Bungee:4","Butcherman:4","Butterfly Kids:4","Bytesized:4","Caacupe One:4","Cabin Condensed:4567","Cabin Sketch:47","Cabin:4567","Cactus Classical Serif:4","Caesar Dressing:4","Cagliostro:4","Cairo Play:23456789","Cairo:23456789","Cal Sans:4","Caladea:47","Calistoga:4","Calligraffitti:4","Cambay:47","Cambo:4","Candal:4","Cantarell:47","Cantata One:4","Cantora One:4","Caprasimo:4","Capriola:4","Caramel:4","Carattere:4","Cardo:47","Carlito:47","Carme:4","Carrois Gothic SC:4","Carrois Gothic:4","Carter One:4","Cascadia Code:234567","Cascadia Mono:234567","Castoro Titling:4","Castoro:4567","Catamaran:123456789","Caudex:47","Cause:123456789","Caveat Brush:4","Caveat:4567","Cedarville Cursive:4","Ceviche One:4","Chakra Petch:34567","Changa One:4","Changa:2345678","Chango:4","Charis SIL:47","Charm:47","Charmonman:47","Chathura:13478","Chau Philomene One:4","Chela One:4","Chelsea Market:4","Chenla:4","Cherish:4","Cherry Bomb One:4","Cherry Cream Soda:4","Cherry Swash:47","Chewy:4","Chicle:4","Chilanka:4","Chiron GoRound TC:23456789","Chiron Hei HK:23456789","Chiron Sung HK:23456789","Chivo Mono:123456789","Chivo:123456789","Chocolate Classical Sans:4","Chokokutai:4","Chonburi:4","Cinzel Decorative:479","Cinzel:456789","Clarity City:123456789","Clicker Script:4","Climate Crisis:4","Coda:48","Codystar:34","Coiny:4","Combo:4","Comfortaa:34567","Comforter Brush:4","Comforter:4","Comic Neue:347","Comic Relief:47","Coming Soon:4","Comme:123456789","Commissioner:123456789","Concert One:4","Condiment:4","Content:47","Contrail One:4","Convergence:4","Cookie:4","Copse:4","Coral Pixels:4","Corben:47","Corinthia:47","Cormorant Garamond:34567","Cormorant Infant:34567","Cormorant SC:34567","Cormorant Unicase:34567","Cormorant Upright:34567","Cormorant:34567","Cossette Texte:47","Cossette Titre:47","Courgette:4","Courier Prime:47","Cousine:47","Coustard:49","Covered By Your Grace:4","Crafty Girls:4","Creepster:4","Crete Round:4","Crimson Pro:23456789","Crimson Text:467","Croissant One:4","Crushed:4","Cuprum:4567","Cute Font:4","Cutive Mono:4","Cutive:4","DM Mono:345","DM Sans:123456789","DM Serif Display:4","DM Serif Text:4","Dai Banna SIL:34567","Damion:4","Dancing Script:4567","Danfo:4","Dangrek:4","Darker Grotesque:3456789","Darumadrop One:4","Datatype:123456789","David Libre:457","Dawning of a New Day:4","Days One:4","Dekko:4","Dela Gothic One:4","Delicious Handrawn:4","Delius Swash Caps:4","Delius Unicase:47","Delius:4","Della Respira:4","Denk One:4","Devonshire:4","Dhurjati:4","Didact Gothic:4","Diphylleia:4","Diplomata SC:4","Diplomata:4","Do Hyeon:4","Dokdo:4","Domine:4567","Donegal One:4","Dongle:347","Doppio One:4","Dorsa:4","Dosis:2345678","DotGothic16:4","Doto:123456789","Dr Sugiyama:4","Duru Sans:4","DynaPuff:4567","Dynalight:4","EB Garamond:45678","Eagle Lake:4","East Sea Dokdo:4","Eater:4","Economica:47","Eczar:45678","Edu AU VIC WA NT Arrows:4567","Edu AU VIC WA NT Dots:4567","Edu AU VIC WA NT Guides:4567","Edu AU VIC WA NT Hand:4567","Edu AU VIC WA NT Pre:4567","Edu NSW ACT Cursive:4567","Edu NSW ACT Foundation:4567","Edu NSW ACT Hand Pre:4567","Edu QLD Beginner:4567","Edu QLD Hand:4567","Edu SA Beginner:4567","Edu SA Hand:4567","Edu TAS Beginner:4567","Edu VIC WA NT Beginner:4567","Edu VIC WA NT Hand Pre:4567","Edu VIC WA NT Hand:4567","El Messiri:4567","Electrolize:4","Elms Sans:123456789","Elsie Swash Caps:49","Elsie:49","Emblema One:4","Emilys Candy:4","Encode Sans Condensed:123456789","Encode Sans Expanded:123456789","Encode Sans SC:123456789","Encode Sans Semi Condensed:123456789","Encode Sans Semi Expanded:123456789","Encode Sans:123456789","Engagement:4","Englebert:4","Enriqueta:4567","Ephesis:4","Epilogue:123456789","Epunda Sans:3456789","Epunda Slab:3456789","Erica One:4","Esteban:4","Estedad:123456789","Estonia:4","Euphoria Script:4","Ewert:4","Exile:4","Exo 2:123456789","Exo:123456789","Expletus Sans:4567","Explora:4","Faculty Glyphic:4","Fahkwang:234567","Familjen Grotesk:4567","Fanwood Text:4","Farro:3457","Farsan:4","Fascinate Inline:4","Fascinate:4","Faster One:4","Fasthand:4","Fauna One:4","Faustina:345678","Federant:4","Federo:4","Felipa:4","Fenix:4","Festive:4","Figtree:3456789","Finger Paint:4","Finlandica Headline:123456789","Finlandica Text:123456789","Fira Code:34567","Fira Mono:457","Fira Sans Condensed:123456789","Fira Sans Extra Condensed:123456789","Fira Sans:123456789","Firjar:12345678","Fjalla One:4","Fjord One:4","Flamenco:34","Flavors:4","Fleur De Leah:4","Flow Block:4","Flow Circular:4","Flow Rounded:4","Foldit:123456789","Fondamento:4","Fontdiner Swanky:4","Forum:4","Fragment Mono:4","Francois One:4","Frank Ruhl Libre:3456789","Fraunces:123456789","Freckle Face:4","Fredericka the Great:4","Fredoka:34567","Freehand:4","Freeman:4","Fresca:4","Frijole:4","Fruktur:4","Fugaz One:4","Fuggles:4","Funnel Display:345678","Funnel Sans:345678","Fustat:2345678","Fuzzy Bubbles:47","GFS Didot:4","GFS Neohellenic:47","Ga Maamli:4","Gabarito:456789","Gabriela:4","Gaegu:347","Gafata:4","Gajraj One:4","Galada:4","Galdeano:4","Galindo:4","Gamja Flower:4","Gantari:123456789","Gasoek One:4","Gayathri:147","Geist Mono:123456789","Geist Pixel:4","Geist:123456789","Gelasio:4567","Gemunu Libre:2345678","Genos:123456789","Gentium Book Plus:47","Gentium Plus:47","Geo:4","Geologica:123456789","Geom:3456789","Geomini:2345678","Georama:123456789","Geostar Fill:4","Geostar:4","Germania One:4","Gideon Roman:4","Gidole:4","Gidugu:4","Gilda Display:4","Girassol:4","Give You Glory:4","Glass Antiqua:4","Glegoo:47","Gloock:4","Gloria Hallelujah:4","Glory:12345678","Gluten:123456789","Goblin One:4","Gochi Hand:4","Goldman:47","Golos Text:456789","Google Sans Code:345678","Google Sans Flex:123456789","Google Sans:4567","Gorditas:47","Gothic A1:123456789","Gotu:4","Goudy Bookletter 1911:4","Gowun Batang:47","Gowun Dodum:4","Graduate:4","Grand Hotel:4","Grandiflora One:4","Grandstander:123456789","Grape Nuts:4","Gravitas One:4","Great Vibes:4","Grechen Fuemen:4","Grenze Gotisch:123456789","Grenze:123456789","Grey Qo:4","Griffy:4","Gruppo:4","Gudea:47","Gugi:4","Gulzar:4","Gupter:457","Gurajada:4","Gveret Levin:4","Gwendolyn:47","Habibi:4","Hachi Maru Pop:4","Hahmlet:123456789","Halant:34567","Hammersmith One:4","Hanalei Fill:4","Hanalei:4","Handjet:123456789","Handlee:4","Hanken Grotesk:123456789","Hanuman:123456789","Happy Monkey:4","Harmattan:4567","Headland One:4","Hedvig Letters Sans:4","Hedvig Letters Serif:4","Heebo:123456789","Henny Penny:4","Hepta Slab:123456789","Herr Von Muellerhoff:4","Hi Melody:4","Hibur Mono:4","Hina Mincho:4","Hind Guntur:34567","Hind Madurai:34567","Hind Mysuru:34567","Hind Siliguri:34567","Hind Vadodara:34567","Hind:34567","Holtwood One SC:4","Homemade Apple:4","Homenaje:4","Honk:4","Host Grotesk:345678","Hubballi:4","Hubot Sans:23456789","Huninn:4","Hurricane:4","IBM Plex Mono:1234567","IBM Plex Sans Arabic:1234567","IBM Plex Sans Condensed:1234567","IBM Plex Sans Devanagari:1234567","IBM Plex Sans Hebrew:1234567","IBM Plex Sans JP:1234567","IBM Plex Sans KR:1234567","IBM Plex Sans Thai Looped:1234567","IBM Plex Sans Thai:1234567","IBM Plex Sans:1234567","IBM Plex Serif:1234567","IM Fell DW Pica SC:4","IM Fell DW Pica:4","IM Fell Double Pica SC:4","IM Fell Double Pica:4","IM Fell English SC:4","IM Fell English:4","IM Fell French Canon SC:4","IM Fell French Canon:4","IM Fell Great Primer SC:4","IM Fell Great Primer:4","Iansui:4","Ibarra Real Nova:4567","Iceberg:4","Iceland:4","Idiqlat:234","Imbue:123456789","Imperial Script:4","Imprima:4","Inclusive Sans:34567","Inconsolata:23456789","Inder:4","Indie Flower:4","Ingrid Darling:4","Inika:47","Inknut Antiqua:3456789","Inria Sans:347","Inria Serif:347","Inspiration:4","Instrument Sans:4567","Instrument Serif:4","Intel One Mono:34567","Inter Tight:123456789","Inter:123456789","Iosevka Charon Mono:3457","Iosevka Charon:3457","Irish Grover:4","Island Moments:4","Isometra:4","Istok Web:47","Italiana:4","Italianno:4","Itim:4","Jacquard 12 Charted:4","Jacquard 12:4","Jacquard 24 Charted:4","Jacquard 24:4","Jacquarda Bastarda 9 Charted:4","Jacquarda Bastarda 9:4","Jacques Francois Shadow:4","Jacques Francois:4","Jaini Purva:4","Jaini:4","Jaldi:47","Jaro:4","Jersey 10 Charted:4","Jersey 10:4","Jersey 15 Charted:4","Jersey 15:4","Jersey 20 Charted:4","Jersey 20:4","Jersey 25 Charted:4","Jersey 25:4","JetBrains Mono:12345678","Jim Nightshade:4","Joan:4","Jockey One:4","Jolly Lodger:4","Jomhuria:4","Jomolhari:4","Josefin Sans:1234567","Josefin Slab:1234567","Jost:123456789","Joti One:4","Jua:4","Judson:47","Julee:4","Julius Sans One:4","Junge:4","Jura:34567","Just Another Hand:4","Just Me Again Down Here:4","K2D:12345678","Kablammo:4","Kadwa:47","Kaisei Decol:457","Kaisei HarunoUmi:457","Kaisei Opti:457","Kaisei Tokumin:4578","Kalam:347","Kalnia Glaze:1234567","Kalnia:1234567","Kameron:4567","Kanchenjunga:4567","Kanit:123456789","Kantumruy Pro:1234567","Kapakana:34","Karantina:347","Karla Tamil Inclined:47","Karla Tamil Upright:47","Karla:2345678","Karma:34567","Katibeh:4","Kaushan Script:4","Kavivanar:4","Kavoon:4","Kay Pho Du:4567","Kdam Thmor Pro:4","Keania One:4","Kedebideri:456789","Kelly Slab:4","Kenia:4","Khand:34567","Khmer:4","Khula:34678","Kings:4","Kirang Haerang:4","Kite One:4","Kiwi Maru:345","Klee One:46","Knewave:4","KoHo:234567","Kodchasan:234567","Kode Mono:4567","Koh Santepheap:13479","Kolker Brush:4","Konkhmer Sleokchher:4","Kosugi Maru:4","Kosugi:4","Kotta One:4","Koulen:4","Kranky:4","Kreon:34567","Kripa:123456789","Kristi:4","Krona One:4","Krub:234567","Kufam:456789","Kulim Park:23467","Kumar One Outline:4","Kumar One:4","Kumbh Sans:123456789","Kurale:4","LINE Seed JP:1478","LXGW Marker Gothic:4","LXGW WenKai Mono TC:347","LXGW WenKai TC:347","La Belle Aurore:4","Labrada:123456789","Lacquer:4","Laila:34567","Lakki Reddy:4","Lalezar:4","Lancelot:4","Langar:4","Lateef:2345678","Lato:13479","Lavishly Yours:4","League Gothic:4","League Script:4","League Spartan:123456789","Leckerli One:4","Ledger:4","Lekton:47","Lemon:4","Lemonada:34567","Lexend Deca:123456789","Lexend Exa:123456789","Lexend Giga:123456789","Lexend Mega:123456789","Lexend Peta:123456789","Lexend Tera:123456789","Lexend Zetta:123456789","Lexend:123456789","Libertinus Keyboard:4","Libertinus Math:4","Libertinus Mono:4","Libertinus Sans:47","Libertinus Serif Display:4","Libertinus Serif:467","Libre Barcode 128 Text:4","Libre Barcode 128:4","Libre Barcode 39 Extended Text:4","Libre Barcode 39 Extended:4","Libre Barcode 39 Text:4","Libre Barcode 39:4","Libre Barcode EAN13 Text:4","Libre Baskerville:4567","Libre Bodoni:4567","Libre Caslon Condensed:4567","Libre Caslon Display:4","Libre Caslon Text:47","Libre Franklin:123456789","Licorice:4","Life Savers:478","Lilex:1234567","Lilita One:4","Lily Script One:4","Limelight:4","Linden Hill:4","Linefont:123456789","Lisu Bosa:23456789","Liter:4","Literata:23456789","Liu Jian Mao Cao:4","Livvic:12345679","Lobster Two:47","Lobster:4","Londrina Outline:4","Londrina Shadow:4","Londrina Sketch:4","Londrina Solid:1349","Long Cang:4","Lora:4567","Love Light:4","Love Ya Like A Sister:4","Loved by the King:4","Lovers Quarrel:4","Luckiest Guy:4","Lugrasimo:4","Lumanosimo:4","Lunasima:47","Lusitana:47","Lustria:4","Luxurious Roman:4","Luxurious Script:4","M PLUS 1 Code:1234567","M PLUS 1:123456789","M PLUS 1p:1345789","M PLUS 2:123456789","M PLUS Code Latin:1234567","M PLUS Rounded 1c:1345789","M PLUS U:123456789","Ma Shan Zheng:4","Macondo Swash Caps:4","Macondo:4","Mada:23456789","Madimi One:4","Magra:47","Maiden Orange:4","Maitree:234567","Major Mono Display:4","Mako:4","Mali:234567","Mallanna:4","Maname:4","Mandali:4","Manjari:147","Manrope:2345678","Mansalva:4","Manuale:345678","Manufacturing Consent:4","Marcellus SC:4","Marcellus:4","Marck Script:4","Margarine:4","Marhey:34567","Markazi Text:4567","Marko One:4","Marmelad:4","Martel Sans:2346789","Martel:2346789","Martian Mono:12345678","Marvel:47","Matangi:3456789","Mate SC:4","Mate:4","Matemasie:4","Maven Pro:456789","McLaren:4","Mea Culpa:4","Meddon:4","MedievalSharp:4","Medula One:4","Meera Inimai:4","Megrim:4","Meie Script:4","Menbere:1234567","Meow Script:4","Merienda:3456789","Merriweather Sans:345678","Merriweather:3456789","Metal Mania:4","Metal:4","Metamorphous:4","Metrophobic:4","Michroma:4","Micro 5 Charted:4","Micro 5:4","Milonga:4","Miltonian Tattoo:4","Miltonian:4","Mina:47","Mingzat:4","Miniver:4","Miranda Sans:4567","Miriam Libre:4567","Mirza:4567","Miss Fajardose:4","Mitr:234567","Mochiy Pop One:4","Mochiy Pop P One:4","Modak:4","Modern Antiqua:4","Moderustic:345678","Mogra:4","Mohave:34567","Moirai One:4","Molengo:4","Molle:4","Momo Signature:4","Momo Trust Display:4","Momo Trust Sans:2345678","Mona Sans:23456789","Monda:4567","Monofett:4","Monomakh:4","Monomaniac One:4","Monoton:4","Monsieur La Doulaise:4","Montaga:4","Montagu Slab:1234567","MonteCarlo:4","Montenegrin Gothic One:4","Montez:4","Montserrat Alternates:123456789","Montserrat Underline:123456789","Montserrat:123456789","Moo Lah Lah:4","Mooli:4","Moon Dance:4","Moul:4","Moulpali:4","Mountains of Christmas:47","Mouse Memoirs:4","Mozilla Headline:234567","Mozilla Text:234567","Mr Bedfort:4","Mr Dafoe:4","Mr De Haviland:4","Mrs Saint Delafield:4","Mrs Sheppards:4","Ms Madi:4","Mukta Mahee:2345678","Mukta Malar:2345678","Mukta Vaani:2345678","Mukta:2345678","Mulish:23456789","Murecho:123456789","MuseoModerno:123456789","My Soul:4","Mynerve:4","Mystery Quest:4","NTR:4","Nabla:4","Namdhinggo:45678","Nanum Brush Script:4","Nanum Gothic Coding:47","Nanum Gothic:478","Nanum Myeongjo:478","Nanum Pen Script:4","Narnoor:45678","Nata Sans:123456789","National Park:2345678","Neonderthaw:4","Nerko One:4","Neucha:4","Neuton:23478","New Amsterdam:4","New Rocker:4","New Tegomin:4","News Cycle:47","Newsreader:2345678","Niconne:4","Niramit:234567","Nixie One:4","Nobile:457","Nokora:123456789","Norican:4","Nosifer:4","Notable:4","Nothing You Could Do:4","Noticia Text:47","Noto Color Emoji:4","Noto Emoji:34567","Noto Kufi Arabic:123456789","Noto Music:4","Noto Naskh Arabic:4567","Noto Nastaliq Urdu:4567","Noto Rashi Hebrew:123456789","Noto Sans Adlam Unjoined:4567","Noto Sans Adlam:4567","Noto Sans Anatolian Hieroglyphs:4","Noto Sans Arabic:123456789","Noto Sans Armenian:123456789","Noto Sans Avestan:4","Noto Sans Balinese:4567","Noto Sans Bamum:4567","Noto Sans Bassa Vah:4567","Noto Sans Batak:4","Noto Sans Bengali:123456789","Noto Sans Bhaiksuki:4","Noto Sans Brahmi:4","Noto Sans Buginese:4","Noto Sans Buhid:4","Noto Sans Canadian Aboriginal:123456789","Noto Sans Carian:4","Noto Sans Caucasian Albanian:4","Noto Sans Chakma:4","Noto Sans Cham:123456789","Noto Sans Cherokee:123456789","Noto Sans Chorasmian:4","Noto Sans Coptic:4","Noto Sans Cuneiform:4","Noto Sans Cypriot:4","Noto Sans Cypro Minoan:4","Noto Sans Deseret:4","Noto Sans Devanagari:123456789","Noto Sans Display:123456789","Noto Sans Duployan:47","Noto Sans Egyptian Hieroglyphs:4","Noto Sans Elbasan:4","Noto Sans Elymaic:4","Noto Sans Ethiopic:123456789","Noto Sans Georgian:123456789","Noto Sans Glagolitic:4","Noto Sans Gothic:4","Noto Sans Grantha:4","Noto Sans Gujarati:123456789","Noto Sans Gunjala Gondi:4567","Noto Sans Gurmukhi:123456789","Noto Sans HK:123456789","Noto Sans Hanifi Rohingya:4567","Noto Sans Hanunoo:4","Noto Sans Hatran:4","Noto Sans Hebrew:123456789","Noto Sans Imperial Aramaic:4","Noto Sans Indic Siyaq Numbers:4","Noto Sans Inscriptional Pahlavi:4","Noto Sans Inscriptional Parthian:4","Noto Sans JP:123456789","Noto Sans Javanese:4567","Noto Sans KR:123456789","Noto Sans Kaithi:4","Noto Sans Kannada:123456789","Noto Sans Kawi:4567","Noto Sans Kayah Li:4567","Noto Sans Kharoshthi:4","Noto Sans Khmer:123456789","Noto Sans Khojki:4","Noto Sans Khudawadi:4","Noto Sans Lao Looped:123456789","Noto Sans Lao:123456789","Noto Sans Lepcha:4","Noto Sans Limbu:4","Noto Sans Linear A:4","Noto Sans Linear B:4","Noto Sans Lisu:4567","Noto Sans Lycian:4","Noto Sans Lydian:4","Noto Sans Mahajani:4","Noto Sans Malayalam:123456789","Noto Sans Mandaic:4","Noto Sans Manichaean:4","Noto Sans Marchen:4","Noto Sans Masaram Gondi:4","Noto Sans Math:4","Noto Sans Mayan Numerals:4","Noto Sans Medefaidrin:4567","Noto Sans Meetei Mayek:123456789","Noto Sans Mende Kikakui:4","Noto Sans Meroitic:4","Noto Sans Miao:4","Noto Sans Modi:4","Noto Sans Mongolian:4","Noto Sans Mono:123456789","Noto Sans Mro:4","Noto Sans Multani:4","Noto Sans Myanmar:123456789","Noto Sans NKo Unjoined:4567","Noto Sans NKo:4","Noto Sans Nabataean:4","Noto Sans Nag Mundari:4567","Noto Sans Nandinagari:4","Noto Sans New Tai Lue:4567","Noto Sans Newa:4","Noto Sans Nushu:4","Noto Sans Ogham:4","Noto Sans Ol Chiki:4567","Noto Sans Old Hungarian:4","Noto Sans Old Italic:4","Noto Sans Old North Arabian:4","Noto Sans Old Permic:4","Noto Sans Old Persian:4","Noto Sans Old Sogdian:4","Noto Sans Old South Arabian:4","Noto Sans Old Turkic:4","Noto Sans Oriya:123456789","Noto Sans Osage:4","Noto Sans Osmanya:4","Noto Sans Pahawh Hmong:4","Noto Sans Palmyrene:4","Noto Sans Pau Cin Hau:4","Noto Sans PhagsPa:4","Noto Sans Phoenician:4","Noto Sans Psalter Pahlavi:4","Noto Sans Rejang:4","Noto Sans Runic:4","Noto Sans SC:123456789","Noto Sans Samaritan:4","Noto Sans Saurashtra:4","Noto Sans Sharada:4","Noto Sans Shavian:4","Noto Sans Siddham:4","Noto Sans SignWriting:4","Noto Sans Sinhala:123456789","Noto Sans Sogdian:4","Noto Sans Sora Sompeng:4567","Noto Sans Soyombo:4","Noto Sans Sundanese:4567","Noto Sans Sunuwar:4","Noto Sans Syloti Nagri:4","Noto Sans Symbols 2:4","Noto Sans Symbols:123456789","Noto Sans Syriac Eastern:123456789","Noto Sans Syriac Western:123456789","Noto Sans Syriac:123456789","Noto Sans TC:123456789","Noto Sans Tagalog:4","Noto Sans Tagbanwa:4","Noto Sans Tai Le:4","Noto Sans Tai Tham:4567","Noto Sans Tai Viet:4","Noto Sans Takri:4","Noto Sans Tamil Supplement:4","Noto Sans Tamil:123456789","Noto Sans Tangsa:4567","Noto Sans Telugu:123456789","Noto Sans Thaana:123456789","Noto Sans Thai Looped:123456789","Noto Sans Thai:123456789","Noto Sans Tifinagh:4","Noto Sans Tirhuta:4","Noto Sans Ugaritic:4","Noto Sans Vai:4","Noto Sans Vithkuqi:4567","Noto Sans Wancho:4","Noto Sans Warang Citi:4","Noto Sans Yi:4","Noto Sans Zanabazar Square:4","Noto Sans:123456789","Noto Serif Ahom:4","Noto Serif Armenian:123456789","Noto Serif Balinese:4","Noto Serif Bengali:123456789","Noto Serif Devanagari:123456789","Noto Serif Display:123456789","Noto Serif Dives Akuru:4","Noto Serif Dogra:4","Noto Serif Ethiopic:123456789","Noto Serif Georgian:123456789","Noto Serif Grantha:4","Noto Serif Gujarati:123456789","Noto Serif Gurmukhi:123456789","Noto Serif HK:23456789","Noto Serif Hebrew:123456789","Noto Serif Hentaigana:23456789","Noto Serif JP:23456789","Noto Serif KR:23456789","Noto Serif Kannada:123456789","Noto Serif Khitan Small Script:4","Noto Serif Khmer:123456789","Noto Serif Khojki:4567","Noto Serif Lao:123456789","Noto Serif Makasar:4","Noto Serif Malayalam:123456789","Noto Serif Myanmar:123456789","Noto Serif NP Hmong:4567","Noto Serif Old Uyghur:4","Noto Serif Oriya:4567","Noto Serif Ottoman Siyaq:4","Noto Serif SC:23456789","Noto Serif Sinhala:123456789","Noto Serif TC:23456789","Noto Serif Tamil:123456789","Noto Serif Tangut:4","Noto Serif Telugu:123456789","Noto Serif Thai:123456789","Noto Serif Tibetan:123456789","Noto Serif Todhri:4","Noto Serif Toto:4567","Noto Serif Vithkuqi:4567","Noto Serif Yezidi:4567","Noto Serif:123456789","Noto Traditional Nushu:34567","Noto Znamenny Musical Notation:4","Nova Cut:4","Nova Flat:4","Nova Mono:4","Nova Oval:4","Nova Round:4","Nova Script:4","Nova Slim:4","Nova Square:4","Numans:4","Nunito Sans:23456789","Nunito:23456789","Nuosu SIL:4","Odibee Sans:4","Odor Mean Chey:4","Offside:4","Oi:4","Ojuju:2345678","Old Standard TT:47","Oldenburg:4","Ole:4","Oleo Script Swash Caps:47","Oleo Script:47","Onest:123456789","Oooh Baby:4","Open Sans:345678","Oranienbaum:4","Orbit:4","Orbitron:456789","Oregano:4","Orelega One:4","Orienta:4","Original Surfer:4","Oswald:234567","Outfit:123456789","Over the Rainbow:4","Overlock SC:4","Overlock:479","Overpass Mono:34567","Overpass:123456789","Ovo:4","Oxanium:2345678","Oxygen Mono:4","Oxygen:347","PT Mono:4","PT Sans Caption:47","PT Sans Narrow:47","PT Sans:47","PT Serif Caption:4","PT Serif:47","Pacifico:4","Padauk:47","Padyakke Expanded One:4","Palanquin Dark:4567","Palanquin:1234567","Palette Mosaic:4","Pangolin:4","Paprika:4","Parastoo:4567","Parisienne:4","Parkinsans:345678","Passero One:4","Passion One:479","Passions Conflict:4","Pathway Extreme:123456789","Pathway Gothic One:4","Patrick Hand SC:4","Patrick Hand:4","Pattaya:4","Patua One:4","Pavanam:4","Paytone One:4","Peddana:4","Peralta:4","Permanent Marker:4","Petemoss:4","Petit Formal Script:4","Petrona:123456789","Phetsarath:47","Philosopher:47","Phudu:3456789","Piazzolla:123456789","Piedra:4","Pinyon Script:4","Pirata One:4","Pixelify Sans:4567","Plaster:4","Platypi:345678","Play:47","Playball:4","Playfair Display SC:479","Playfair Display:456789","Playfair:3456789","Playpen Sans Arabic:12345678","Playpen Sans Deva:12345678","Playpen Sans Hebrew:12345678","Playpen Sans Thai:12345678","Playpen Sans:12345678","Playwrite AR Guides:4","Playwrite AR:1234","Playwrite AT Guides:4","Playwrite AT:1234","Playwrite AU NSW Guides:4","Playwrite AU NSW:1234","Playwrite AU QLD Guides:4","Playwrite AU QLD:1234","Playwrite AU SA Guides:4","Playwrite AU SA:1234","Playwrite AU TAS Guides:4","Playwrite AU TAS:1234","Playwrite AU VIC Guides:4","Playwrite AU VIC:1234","Playwrite BE VLG Guides:4","Playwrite BE VLG:1234","Playwrite BE WAL Guides:4","Playwrite BE WAL:1234","Playwrite BR Guides:4","Playwrite BR:1234","Playwrite CA Guides:4","Playwrite CA:1234","Playwrite CL Guides:4","Playwrite CL:1234","Playwrite CO Guides:4","Playwrite CO:1234","Playwrite CU Guides:4","Playwrite CU:1234","Playwrite CZ Guides:4","Playwrite CZ:1234","Playwrite DE Grund Guides:4","Playwrite DE Grund:1234","Playwrite DE LA Guides:4","Playwrite DE LA:1234","Playwrite DE SAS Guides:4","Playwrite DE SAS:1234","Playwrite DE VA Guides:4","Playwrite DE VA:1234","Playwrite DK Loopet Guides:4","Playwrite DK Loopet:1234","Playwrite DK Uloopet Guides:4","Playwrite DK Uloopet:1234","Playwrite ES Deco Guides:4","Playwrite ES Deco:1234","Playwrite ES Guides:4","Playwrite ES:1234","Playwrite FR Moderne Guides:4","Playwrite FR Moderne:1234","Playwrite FR Trad Guides:4","Playwrite FR Trad:1234","Playwrite GB J Guides:4","Playwrite GB J:1234","Playwrite GB S Guides:4","Playwrite GB S:1234","Playwrite HR Guides:4","Playwrite HR Lijeva Guides:4","Playwrite HR Lijeva:1234","Playwrite HR:1234","Playwrite HU Guides:4","Playwrite HU:1234","Playwrite ID Guides:4","Playwrite ID:1234","Playwrite IE Guides:4","Playwrite IE:1234","Playwrite IN Guides:4","Playwrite IN:1234","Playwrite IS Guides:4","Playwrite IS:1234","Playwrite IT Moderna Guides:4","Playwrite IT Moderna:1234","Playwrite IT Trad Guides:4","Playwrite IT Trad:1234","Playwrite MX Guides:4","Playwrite MX:1234","Playwrite NG Modern Guides:4","Playwrite NG Modern:1234","Playwrite NL Guides:4","Playwrite NL:1234","Playwrite NO Guides:4","Playwrite NO:1234","Playwrite NZ Basic Guides:4","Playwrite NZ Basic:1234","Playwrite NZ Guides:4","Playwrite NZ:1234","Playwrite PE Guides:4","Playwrite PE:1234","Playwrite PL Guides:4","Playwrite PL:1234","Playwrite PT Guides:4","Playwrite PT:1234","Playwrite RO Guides:4","Playwrite RO:1234","Playwrite SK Guides:4","Playwrite SK:1234","Playwrite TZ Guides:4","Playwrite TZ:1234","Playwrite US Modern Guides:4","Playwrite US Modern:1234","Playwrite US Trad Guides:4","Playwrite US Trad:1234","Playwrite VN Guides:4","Playwrite VN:1234","Playwrite ZA Guides:4","Playwrite ZA:1234","Pliant:123456789","Plus Jakarta Sans:2345678","Pochaevsk:4","Podkova:45678","Poetsen One:4","Poiret One:4","Poller One:4","Poltawski Nowy:4567","Poly:4","Pompiere:4","Ponnala:4","Ponomar:4","Pontano Sans:34567","Poor Story:4","Poppins:123456789","Port Lligat Sans:4","Port Lligat Slab:4","Potta One:4","Pragati Narrow:47","Praise:4","Prata:4","Preahvihear:4","Press Start 2P:4","Pridi:234567","Princess Sofia:4","Prociono:4","Prompt:123456789","Prosto One:4","Protest Guerrilla:4","Protest Revolution:4","Protest Riot:4","Protest Strike:4","Proza Libre:45678","Public Sans:123456789","Puppies Play:4","Puritan:47","Purple Purse:4","Qahiri:4","Quando:4","Quantico:47","Quattrocento Sans:47","Quattrocento:47","Questrial:4","Quicksand:34567","Quintessential:4","Qwigley:4","Qwitcher Grypen:47","REM:123456789","Racing Sans One:4","Radio Canada Big:4567","Radio Canada:34567","Radley:4","Rajdhani:34567","Rakkas:4","Raleway Dots:4","Raleway:123456789","Ramabhadra:4","Ramaraja:4","Rambla:47","Rammetto One:4","Rampart One:4","Ramsina:4","Ranchers:4","Rancho:4","Ranga:47","Rasa:34567","Rationale:4","Ravi Prakash:4","Readex Pro:234567","Recursive:3456789","Red Hat Display:3456789","Red Hat Mono:34567","Red Hat Text:34567","Red Rose:34567","Redacted Script:347","Redacted:4","Redaction 100:47","Redaction 10:47","Redaction 20:47","Redaction 35:47","Redaction 50:47","Redaction 70:47","Redaction:47","Reddit Mono:23456789","Reddit Sans Condensed:23456789","Reddit Sans:23456789","Redressed:4","Reem Kufi Fun:4567","Reem Kufi Ink:4","Reem Kufi:4567","Reenie Beanie:4","Reggae One:4","Rethink Sans:45678","Revalia:4","Rhodium Libre:4","Ribeye Marrow:4","Ribeye:4","Righteous:4","Risque:4","Road Rage:4","Roboto Condensed:123456789","Roboto Flex:123456789","Roboto Mono:1234567","Roboto Serif:123456789","Roboto Slab:123456789","Roboto:123456789","Rochester:4","Rock 3D:4","Rock Salt:4","RocknRoll One:4","Rokkitt:123456789","Romanesco:4","Ropa Sans:4","Rosario:34567","Rosarivo:4","Rouge Script:4","Rowdies:347","Rozha One:4","Rubik 80s Fade:4","Rubik Beastly:4","Rubik Broken Fax:4","Rubik Bubbles:4","Rubik Burned:4","Rubik Dirt:4","Rubik Distressed:4","Rubik Doodle Shadow:4","Rubik Doodle Triangles:4","Rubik Gemstones:4","Rubik Glitch Pop:4","Rubik Glitch:4","Rubik Iso:4","Rubik Lines:4","Rubik Maps:4","Rubik Marker Hatch:4","Rubik Maze:4","Rubik Microbe:4","Rubik Mono One:4","Rubik Moonrocks:4","Rubik Pixels:4","Rubik Puddles:4","Rubik Scribble:4","Rubik Spray Paint:4","Rubik Storm:4","Rubik Vinyl:4","Rubik Wet Paint:4","Rubik:3456789","Ruda:456789","Rufina:47","Ruge Boogie:4","Ruluko:4","Rum Raisin:4","Ruslan Display:4","Russo One:4","Ruthie:4","Ruwudu:4567","Rye:4","SN Pro:23456789","STIX Two Math:4","STIX Two Text:4567","SUSE Mono:12345678","SUSE:123456789","Sacramento:4","Sahitya:47","Sail:4","Saira Condensed:123456789","Saira Extra Condensed:123456789","Saira Semi Condensed:123456789","Saira Stencil:123456789","Saira:123456789","Salsa:4","Sanchez:4","Sancreek:4","Sankofa Display:4","Sansation:347","Sansita Swashed:3456789","Sansita:4789","Sarabun:12345678","Sarala:47","Sarina:4","Sarpanch:456789","Sassy Frass:4","Satisfy:4","Savate:23456789","Sawarabi Gothic:4","Sawarabi Mincho:4","Scada:47","Scheherazade New:4567","Schibsted Grotesk:456789","Schoolbell:4","Science Gothic:123456789","Scope One:4","Scoutie Sans:2345678","Seaweed Script:4","Secular One:4","Sedan SC:4","Sedan:4","Sedgwick Ave Display:4","Sedgwick Ave:4","Sekuya:4","Sen:45678","Send Flowers:4","Sevillana:4","Seymour One:4","Shadows Into Light Two:4","Shadows Into Light:4","Shafarik:4","Shalimar:4","Shantell Sans:345678","Shanti:4","Share Tech Mono:4","Share Tech:4","Share:47","Shippori Antique B1:4","Shippori Antique:4","Shippori Mincho B1:45678","Shippori Mincho:45678","Shizuru:4","Shojumaru:4","Short Stack:4","Shrikhand:4","Siemreap:4","Sigmar One:4","Sigmar:4","Signika Negative:34567","Signika:34567","Silkscreen:47","Simonetta:49","Single Day:4","Sintony:47","Sirin Stencil:4","Sirivennela:4","Six Caps:4","Sixtyfour Convergence:4","Sixtyfour:4","Skranji:47","Slabo 13px:4","Slabo 27px:4","Slackey:4","Slackside One:4","Smokum:4","Smooch Sans:123456789","Smooch:4","Smythe:4","Sniglet:48","Snippet:4","Snowburst One:4","Sofadi One:4","Sofia Sans Condensed:123456789","Sofia Sans Extra Condensed:123456789","Sofia Sans Semi Condensed:123456789","Sofia Sans:123456789","Sofia:4","Solitreo:4","Solway:34578","Sometype Mono:4567","Song Myung:4","Sono:2345678","Sonsie One:4","Sora:12345678","Sorts Mill Goudy:4","Sour Gummy:123456789","Source Code Pro:23456789","Source Sans 3:23456789","Source Serif 4:23456789","Space Grotesk:34567","Space Mono:47","Special Elite:4","Special Gothic Condensed One:4","Special Gothic Expanded One:4","Special Gothic:4567","Spectral SC:2345678","Spectral:2345678","Spicy Rice:4","Spinnaker:4","Spirax:4","Splash:4","Spline Sans Mono:34567","Spline Sans:34567","Squada One:4","Square Peg:4","Sree Krushnadevaraya:4","Sriracha:4","Srisakdi:47","Staatliches:4","Stack Sans Headline:234567","Stack Sans Notch:234567","Stack Sans Text:234567","Stalemate:4","Stalinist One:4","Stardos Stencil:47","Stick No Bills:2345678","Stick:4","Stint Ultra Condensed:4","Stint Ultra Expanded:4","Stoke:34","Story Script:4","Strait:4","Strichpunkt Sans:456789","Style Script:4","Stylish:4","Sue Ellen Francisco:4","Suez One:4","Sulphur Point:347","Sumana:47","Sunflower:357","Sunshiney:4","Supermercado One:4","Sura:47","Suranna:4","Suravaram:4","Suwannaphum:13479","Swanky and Moo Moo:4","Syncopate:47","Syne Mono:4","Syne Tactile:4","Syne:45678","TASA Explorer:45678","TASA Orbiter:45678","Tac One:4","Tagesschrift:4","Tai Heritage Pro:47","Tajawal:2345789","Tangerine:47","Tapestry:4","Taprom:4","Tauri:4","Taviraj:123456789","Teachers:45678","Teko:34567","Tektur:456789","Telex:4","Tenali Ramakrishna:4","Tenor Sans:4","Text Me One:4","Texturina:123456789","Thasadith:47","The Girl Next Door:4","The Nautigal:47","Tienne:479","TikTok Sans:3456789","Tillana:45678","Tilt Neon:4","Tilt Prism:4","Tilt Warp:4","Timmana:4","Tinos:47","Tiny5 Duo:123456789","Tiny5:123456789","Tiro Bangla:4","Tiro Devanagari Hindi:4","Tiro Devanagari Marathi:4","Tiro Devanagari Sanskrit:4","Tiro Gurmukhi:4","Tiro Kannada:4","Tiro Tamil:4","Tiro Telugu:4","Tirra:456789","Titan One:4","Titillium Web:234679","Tomorrow:123456789","Tourney:123456789","Trade Winds:4","Train One:4","Triodion:4","Trirong:123456789","Trispace:12345678","Trocchi:4","Trochut:47","Truculenta:123456789","Trykker:4","Tsukimi Rounded:34567","Tuffy:47","Tulpen One:4","Turret Road:234578","Twinkle Star:4","Ubuntu Condensed:4","Ubuntu Mono:47","Ubuntu Sans Mono:4567","Ubuntu Sans:12345678","Ubuntu:3457","Uchen:4","Ultra:4","Unbounded:23456789","Uncial Antiqua:4","Underdog:4","Unica One:4","UnifrakturCook:7","UnifrakturMaguntia:4","Unkempt:47","Unlock:4","Unna:47","UoqMunThenKhung:4","Updock:4","Urbanist:123456789","VT323:4","Valley Sans:123456789","Vampiro One:4","Varela Round:4","Varela:4","Varta:34567","Vast Shadow:4","Vazirmatn:123456789","Vend Sans:34567","Vesper Libre:4579","Viaoda Libre:4","Vibes:4","Vibur:4","Victor Mono:1234567","Vidaloka:4","Viga:4","Vina Sans:4","Voces:4","Volkhov:47","Vollkorn SC:4679","Vollkorn:456789","Voltaire:4","Vujahday Script:4","WDXL Lubrifont JP N:4","WDXL Lubrifont SC:4","WDXL Lubrifont TC:4","Waiting for the Sunrise:4","Wallpoet:4","Walter Turncoat:4","Warnes:4","Water Brush:4","Waterfall:4","Wavefont:123456789","Wellfleet:4","Wendy One:4","Whisper:4","WindSong:45","Winky Rough:3456789","Winky Sans:3456789","Wire One:4","Wittgenstein:456789","Wix Madefor Display:45678","Wix Madefor Text:45678","Work Sans:123456789","Workbench:4","Xanh Mono:4","Xmind:123456789","Yaldevi:234567","Yanone Kaffeesatz:234567","Yantramanav:134579","Yarndings 12 Charted:4","Yarndings 12:4","Yarndings 20 Charted:4","Yarndings 20:4","Yatra One:4","Yellowtail:4","Yeon Sung:4","Yeseva One:4","Yesteryear:4","Yomogi:4","Young Serif:4","Yrsa:34567","Ysabeau Infant:123456789","Ysabeau Office:123456789","Ysabeau SC:123456789","Ysabeau:123456789","Yuji Boku:4","Yuji Hentaigana Akari:4","Yuji Hentaigana Akebono:4","Yuji Mai:4","Yuji Syuku:4","Yusei Magic:4","Yuyu Short:4","Yuyu:4","ZCOOL KuaiLe:4","ZCOOL QingKe HuangYou:4","ZCOOL XiaoWei:4","Zain:234789","Zalando Sans Expanded:23456789","Zalando Sans SemiExpanded:23456789","Zalando Sans:23456789","Zen Antique Soft:4","Zen Antique:4","Zen Dots:4","Zen Kaku Gothic Antique:34579","Zen Kaku Gothic New:34579","Zen Kurenaido:4","Zen Loop:4","Zen Maru Gothic:34579","Zen Old Mincho:45679","Zen Tokyo Zoo:4","Zeyada:4","Zhi Mang Xing:4","Zilla Slab Highlight:47","Zilla Slab:34567"];
+const FONT_CDN = "https://cdn.jsdelivr.net/npm/@expo-google-fonts/";
+const FONT_DEFS = [
+  { id:"anton",      name:"Anton",           pkg:"anton@0.2.3",           weights:{ 400:"Anton_400Regular.ttf" } },
+  { id:"bebas",      name:"Bebas Neue",      pkg:"bebas-neue@0.2.3",      weights:{ 400:"BebasNeue_400Regular.ttf" } },
+  { id:"playfair",   name:"Playfair Display", pkg:"playfair-display@0.2.3", weights:{ 400:"PlayfairDisplay_400Regular.ttf", 700:"PlayfairDisplay_700Bold.ttf", 900:"PlayfairDisplay_900Black.ttf" } },
+  { id:"montserrat", name:"Montserrat",      pkg:"montserrat@0.2.3",      weights:{ 300:"Montserrat_300Light.ttf", 400:"Montserrat_400Regular.ttf", 700:"Montserrat_700Bold.ttf", 900:"Montserrat_900Black.ttf" } },
+  { id:"oswald",     name:"Oswald",          pkg:"oswald@0.2.3",          weights:{ 400:"Oswald_400Regular.ttf", 600:"Oswald_600SemiBold.ttf", 700:"Oswald_700Bold.ttf" } },
+  { id:"lora",       name:"Lora",            pkg:"lora@0.2.3",            weights:{ 400:"Lora_400Regular.ttf", "400i":"Lora_400Regular_Italic.ttf", 700:"Lora_700Bold.ttf" } },
+  { id:"pacifico",   name:"Pacifico",        pkg:"pacifico@0.2.3",        weights:{ 400:"Pacifico_400Regular.ttf" } },
+  { id:"dancing",    name:"Dancing Script",  pkg:"dancing-script@0.2.3",  weights:{ 400:"DancingScript_400Regular.ttf", 700:"DancingScript_700Bold.ttf" } },
+  { id:"poppins",    name:"Poppins",         pkg:"poppins@0.2.3",         weights:{ 400:"Poppins_400Regular.ttf", 600:"Poppins_600SemiBold.ttf", 700:"Poppins_700Bold.ttf", 800:"Poppins_800ExtraBold.ttf", 900:"Poppins_900Black.ttf" } }
+];
+const WEIGHT_FILE_NAMES = { 100:"Thin", 200:"ExtraLight", 300:"Light", 400:"Regular", 500:"Medium", 600:"SemiBold", 700:"Bold", 800:"ExtraBold", 900:"Black" };
+const fontCache = {};
+const dynFonts = {};
+function fontKey(famId, weight){ return famId + "|" + weight; }
+function fontDef(famId){ return FONT_DEFS.find(f => f.id === famId) || dynFonts[famId] || FONT_DEFS[8]; }
+function slugOf(name){ return name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""); }
+function dynDefFor(name, weights){
+  const id = "dyn-" + slugOf(name);
+  if(dynFonts[id]) return dynFonts[id];
+  const flat = name.replace(/[^A-Za-z0-9]/g, "");
+  const wmap = {};
+  (weights && weights.length ? weights : [400]).forEach(w => { wmap[w] = flat + "_" + w + (WEIGHT_FILE_NAMES[w] || "Regular") + ".ttf"; });
+  dynFonts[id] = { id, name, pkg: slugOf(name) + "@0.2.3", weights: wmap, dyn: true };
+  return dynFonts[id];
+}
+async function loadFont(famId, weight){
+  const key = fontKey(famId, weight);
+  if(fontCache[key]) return fontCache[key];
+  if(typeof opentype === "undefined") throw new Error("Outline library (opentype.js) could not load — check your connection.");
+  const def = fontDef(famId);
+  let buf = def.buffer || null;
+  if(!buf){
+    let file = def.weights[weight];
+    if(!file){
+      const nums = Object.keys(def.weights).filter(k => !isNaN(+k)).map(Number).sort((a, b) => Math.abs(a - (+weight)) - Math.abs(b - (+weight)));
+      file = nums.length ? def.weights[nums[0]] : def.weights[Object.keys(def.weights)[0]];
+    }
+    let res = await fetch(FONT_CDN + def.pkg + "/" + file);
+    if(!res.ok && def.dyn && /@0\.2\.3/.test(def.pkg || "")){
+      def.pkg = def.pkg.replace("@0.2.3", "@0.2.0");
+      res = await fetch(FONT_CDN + def.pkg + "/" + file);
+    }
+    if(!res.ok) throw new Error("Font \u201C" + def.name + "\u201D could not be downloaded (" + res.status + "). It cannot be outlined right now — pick another family or upload its .ttf/.otf file. The current font was NOT changed.");
+    buf = await res.arrayBuffer();
+  }
+  let ot = null, perr = null;
+  try{ ot = opentype.parse(buf); }catch(e){ perr = e; }
+  if(!ot) throw new Error("Font \u201C" + def.name + "\u201D could not be parsed" + (perr ? " (" + perr.message + ")" : "") + ".");
+  fontCache[key] = ot;
+  return ot;
+}
+const GFONT_LIST = (typeof GFONT_INDEX !== "undefined" ? GFONT_INDEX : []).map(e => {
+  const i = e.lastIndexOf(":");
+  return { name: e.slice(0, i), weights: e.slice(i + 1).split("").map(d => (+d) * 100) };
+});
+async function outlineWord(st){
+  const font = await loadFont(st.fontId, st.fontWeight || 800);
+  const size = 100;
+  const p = font.getPath(st.text || "Hello", 0, 0, size);
+  const bb = p.getBoundingBox();
+  const p2 = font.getPath(st.text || "Hello", -bb.x1, -bb.y1, size);
+  st.pathData = p2.toPathData(2);
+  st.lw = Math.max(10, bb.x2 - bb.x1); st.lh = Math.max(10, bb.y2 - bb.y1);
+  return st;
+}
+
+/* ================= state ================= */
+let _uid = 1;
+const state = { stickers: [], layout:"grid", style:"cute", borderW:14, borderColor:"#ffffff", sel:null, prompt:"" };
+function defaultColors(elId){
+  const d = EL[elId].colors, c = { main:d.main, accent:d.accent, ink:d.ink, white:d.white, blush:d.blush, pop:d.pop, leaf:d.leaf };
+  c.tint = shade(c.main, 48); c.shade = shade(c.main, -22);
+  return c;
+}
+function newSticker(elId, opts){
+  opts = opts || {};
+  return Object.assign({
+    id: "s" + (_uid++), kind:"el", el: elId, text:"", fontId:"poppins", fontWeight:800, style: state.style,
+    x:500, y:500, size:260, rot:0, opacity:1, hidden:false, locked:false,
+    colors: defaultColors(elId), borderW:null, borderColor:null, pathData:null, lw:100, lh:100
+  }, opts);
+}
+function newWordSticker(text, opts){
+  opts = opts || {};
+  const c = { main:"#33313d", accent:"#ff7fab", ink:"#33313d", white:"#ffffff", blush:"#ffb3c1", pop:"#e63946", leaf:"#3fa34d" };
+  c.tint = shade(c.main, 48); c.shade = shade(c.main, -22);
+  return Object.assign({
+    id: "s" + (_uid++), kind:"word", el:null, text: text || "Hello", fontId:"poppins", fontWeight:800, style: state.style,
+    x:500, y:500, size:560, rot:0, opacity:1, hidden:false, locked:false,
+    colors: c, borderW:null, borderColor:null, pathData:null, lw:100, lh:40
+  }, opts);
+}
+function stickerById(id){ return state.stickers.find(s => s.id === id) || null; }
+function effBorderW(st){ return st.borderW == null ? state.borderW : st.borderW; }
+function effBorderColor(st){ return st.borderColor || state.borderColor; }
+function localDims(st){ return st.kind === "word" ? { w: st.lw || 100, h: st.lh || 40 } : { w: 100, h: 100 }; }
+function stickerShapes(st){
+  if(st.kind === "word") return st.pathData ? [{ t:"P", a:[st.pathData], role:"main" }] : [];
+  return elementShapes(st);
+}
+/* history */
+const hist = { stack: [], idx: -1 };
+function snapshot(){ return JSON.stringify({ stickers: state.stickers, layout: state.layout, style: state.style, borderW: state.borderW, borderColor: state.borderColor, sel: state.sel }); }
+function pushHist(){
+  hist.stack = hist.stack.slice(0, hist.idx + 1);
+  hist.stack.push(snapshot());
+  if(hist.stack.length > 60) hist.stack.shift();
+  hist.idx = hist.stack.length - 1;
+}
+function applySnap(json){
+  const s = JSON.parse(json);
+  state.stickers = s.stickers; state.layout = s.layout; state.style = s.style;
+  state.borderW = s.borderW; state.borderColor = s.borderColor; state.sel = s.sel;
+  syncSheetControls(); refresh();
+}
+function undo(){ if(hist.idx > 0){ hist.idx--; applySnap(hist.stack[hist.idx]); } }
+function redo(){ if(hist.idx < hist.stack.length - 1){ hist.idx++; applySnap(hist.stack[hist.idx]); } }
+
+/* ================= layout ================= */
+function doLayout(){
+  const vis = state.stickers;
+  const n = vis.length; if(!n) return;
+  const rng = mulberry32(hashStr(state.prompt + "|" + state.layout + "|" + n));
+  if(state.layout === "single"){
+    vis.forEach((st, i) => {
+      if(i === 0){ st.x = 500; st.y = 470; st.size = st.kind === "word" ? 700 : 600; st.rot = 0; }
+      else { st.size = 150; st.x = 130 + (i - 1) * 180; st.y = 905; st.rot = 0; }
+    });
+    return;
+  }
+  if(state.layout === "scattered"){
+    const base = n <= 4 ? 330 : n <= 9 ? 265 : 215;
+    vis.forEach(st => { st.size = Math.round(base * (0.85 + rng() * 0.3)); st.rot = Math.round((rng() * 36 - 18) * 10) / 10; });
+    vis.forEach(st => {
+      let best = null, bestScore = -Infinity;
+      for(let t = 0; t < 60; t++){
+        const cand = { x: 120 + rng() * 760, y: 120 + rng() * 760 };
+        let minD = 1e9;
+        for(const o of vis){ if(o !== st && o._placed){ minD = Math.min(minD, Math.hypot(o.x - cand.x, o.y - cand.y) - (o.size + st.size) / 2); } }
+        if(minD > bestScore){ bestScore = minD; best = cand; }
+        if(minD >= -8) break;
+      }
+      st.x = R2(best.x); st.y = R2(best.y);
+      st._placed = true;
+    });
+    vis.forEach(st => delete st._placed);
+    return;
+  }
+  /* grid */
+  const cols = Math.ceil(Math.sqrt(n)), rows = Math.ceil(n / cols);
+  const cw = 1000 / cols, ch = 1000 / rows;
+  vis.forEach((st, i) => {
+    const cx = (i % cols) * cw + cw / 2, cy = Math.floor(i / cols) * ch + ch / 2;
+    st.x = R2(cx); st.y = R2(cy);
+    st.size = Math.round(Math.min(cw, ch) * (st.kind === "word" ? 0.86 : 0.78));
+    st.rot = Math.round((rng() * 6 - 3) * 10) / 10;
+  });
+}
+
+/* ================= rendering ================= */
+function stickerInnerSVG(st, forExport){
+  const dims = localDims(st), shapes = stickerShapes(st);
+  const scale = st.size / dims.w;
+  const bw = effBorderW(st), bwLocal = scale > 0 ? bw / scale : 0;
+  let s = "";
+  if(bw > 0 && shapes.length){
+    const bc = effBorderColor(st);
+    for(const sh of shapes){
+      const d = shapeToPath(sh);
+      if(sh.fr) s += `<path d="${d}" fill="${bc}" fill-rule="evenodd"/>`;
+      else s += `<path d="${d}" fill="${bc}" stroke="${bc}" stroke-width="${R2(2 * bwLocal)}" stroke-linejoin="round"/>`;
+    }
+  }
+  for(const sh of shapes){
+    const d = shapeToPath(sh);
+    const tr = sh.tr ? ` transform="${sh.tr}"` : "", fr = sh.fr ? ` fill-rule="evenodd"` : "";
+    if(st.style === "outline" && st.kind !== "word"){
+      const ink = st.style === "duotone" ? shade(st.colors.main, -60) : resolveRole(st, "ink");
+      s += `<path d="${d}" fill="none" stroke="${ink}" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"${tr}${fr}/>`;
+    } else {
+      s += `<path d="${d}" fill="${styledFill(st, sh.role)}"${tr}${fr}/>`;
+    }
+  }
+  return s;
+}
+function stickerGroupSVG(st, forExport){
+  const dims = localDims(st);
+  const h = st.size * dims.h / dims.w;
+  const inner = `<g transform="translate(${R2(-dims.w / 2)} ${R2(-dims.h / 2)}) scale(${R2(st.size / dims.w)})">${stickerInnerSVG(st, forExport)}</g>`;
+  let g = `<g transform="translate(${R2(st.x)} ${R2(st.y)}) rotate(${R2(st.rot)})" opacity="${st.opacity}"`;
+  if(!forExport){
+    g += ` class="stk" data-id="${st.id}" style="cursor:${st.locked ? "default" : "grab"};filter:drop-shadow(3px 5px 4px rgba(20,26,36,.28))"`;
+  }
+  g += `>${inner}`;
+  if(!forExport && state.sel === st.id){
+    const bw = effBorderW(st);
+    g += `<rect x="${R2(-st.size / 2 - bw - 6)}" y="${R2(-h / 2 - bw - 6)}" width="${R2(st.size + 2 * bw + 12)}" height="${R2(h + 2 * bw + 12)}" fill="none" stroke="#db2777" stroke-width="2.5" stroke-dasharray="7 5" rx="10"/>`;
+    g += `<circle class="handle" data-id="${st.id}" cx="${R2(st.size / 2 + bw + 6)}" cy="${R2(h / 2 + bw + 6)}" r="11" fill="#db2777" stroke="#fff" stroke-width="2.5" style="cursor:nwse-resize"/>`;
+  }
+  return g + "</g>";
+}
+function buildSVGString(){
+  const meta = buildMeta();
+  let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="5000" height="5000">`;
+  s += `<title>${escXML(meta.title)}</title><desc>${escXML(meta.description)}</desc>`;
+  for(const st of state.stickers) if(!st.hidden) s += stickerGroupSVG(st, true);
+  return s + "</svg>";
+}
+function escXML(t){ return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+function refresh(){
+  const svg = $("stageSvg");
+  svg.innerHTML = state.stickers.filter(st => !st.hidden).map(st => stickerGroupSVG(st, false)).join("");
+  renderLayers(); renderDetails(); renderMeta();
+  $("stageTitle").textContent = state.stickers.length ? `Sticker sheet · ${state.stickers.length} sticker${state.stickers.length === 1 ? "" : "s"}` : "Sticker sheet";
+  bindStageEvents();
+}
+/* ================= prompt parser ================= */
+const ALIASES = [];
+for(const [id, def] of Object.entries(EL)){
+  ALIASES.push([def.name.toLowerCase(), id]);
+  for(const k of (def.kw || [])) ALIASES.push([k.toLowerCase(), id]);
+}
+ALIASES.sort((a, b) => b[0].length - a[0].length);
+const CAT_WORDS = Object.keys(CATEGORIES);
+const STOPWORDS = new Set(["a","an","the","of","and","with","make","me","please","sticker","stickers","sheet","single","cute","kawaii","flat","outline","duotone","thick","thin","no","border","background","style","design","set","pack","grid","scattered","on","in","for","color","colour","colors","colours","word","text","by","from","my","some","one","die","cut","white","it","its","very","really","just","printable","digital"]);
+function findSubjects(work){
+  const hits = [];
+  for(const [phrase, id] of ALIASES){
+    const re = new RegExp("(^|[^a-z])" + phrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "s?([^a-z]|$)", "g");
+    let m;
+    while((m = re.exec(work)) !== null){
+      if(!hits.some(h => h.id === id)) hits.push({ id, at: m.index });
+      work = work.replace(re, "$1 $2");
+      re.lastIndex = 0;
+    }
+  }
+  hits.sort((a, b) => a.at - b.at);
+  return { found: hits.map(h => h.id), work };
+}
+function parsePrompt(raw){
+  const chips = [];
+  let work = " " + String(raw || "").toLowerCase().replace(/\s+/g, " ") + " ";
+  let wordText = null;
+  const qm = String(raw || "").match(/text:\s*"([^"]+)"/i) || String(raw || "").match(/"([^"]+)"/);
+  if(qm){ wordText = qm[1].trim(); work = work.replace(/"[^"]*"/g, " "); work = work.replace(/text:/g, " "); chips.push("word: \u201C" + wordText + "\u201D"); }
+  /* hex colours, in order of appearance */
+  const colors = [];
+  work = work.replace(/#[0-9a-f]{6}\b/g, m => { colors.push(m); chips.push("colour " + m); return " "; });
+  /* border */
+  let borderW = null, borderColor = null;
+  if(/\bno border\b/.test(work)){ borderW = 0; chips.push("no border"); }
+  else if(/\bthick border\b/.test(work)){ borderW = 20; chips.push("thick border"); }
+  else if(/\bthin border\b/.test(work)){ borderW = 7; chips.push("thin border"); }
+  /* a colour named next to the word "border" belongs to the border, not the art */
+  const sortedNames0 = Object.keys(COLOR_WORDS).sort((a, b) => b.length - a.length);
+  const bPre = work.match(/\b([a-z]+(?: [a-z]+)?) border\b/) || work.match(/\bborder (?:colour |color )?([a-z]+(?: [a-z]+)?)\b/);
+  if(bPre){
+    const phrase = bPre[1].trim();
+    for(const nm of sortedNames0){
+      if(phrase === nm || phrase.endsWith(" " + nm) || phrase.startsWith(nm + " ")){
+        borderColor = COLOR_WORDS[nm]; chips.push("border colour: " + nm);
+        work = work.replace(bPre[0], " ");
+        break;
+      }
+    }
+  }
+  /* layout + count */
+  let layout = null, count = null;
+  if(/\bscattered\b/.test(work)){ layout = "scattered"; chips.push("layout: scattered"); }
+  if(/\bgrid\b/.test(work)){ layout = "grid"; chips.push("layout: grid"); }
+  const cm = work.match(/\bsheet of (\d+)\b/) || work.match(/\b(\d+)\s*(stickers|pcs|pieces)\b/);
+  if(cm){ count = clamp(parseInt(cm[1], 10), 1, 60); chips.push("count: " + count); }
+  if(/\bsingle\b/.test(work)){ layout = "single"; count = wordText && !cm ? 1 : count; chips.push("single sticker"); }
+  if(!layout && (count > 1 || /\bsheet\b/.test(work))){ layout = "grid"; chips.push("layout: grid"); }
+  /* style */
+  let style = null;
+  if(/\bkawaii\b/.test(work) || /\bcute\b/.test(work)){ style = "cute"; chips.push("style: cute / kawaii"); }
+  if(/\bduotone\b/.test(work)){ style = "duotone"; chips.push("style: duotone"); }
+  if(/\boutline\b/.test(work)){ style = "outline"; chips.push("style: outline"); }
+  if(/\bflat\b/.test(work)){ style = "flat"; chips.push("style: flat"); }
+  /* categories */
+  const catsHit = [];
+  for(const cw of CAT_WORDS){
+    if(new RegExp("\\b" + cw + "\\b").test(work)){ catsHit.push(cw); chips.push("theme: " + cw); }
+  }
+  /* subjects */
+  const sub = findSubjects(work); work = sub.work;
+  let subjects = sub.found.slice();
+  for(const id of subjects) chips.push("subject: " + EL[id].name);
+  if(!subjects.length && catsHit.length){
+    subjects = CATEGORIES[catsHit[0]].slice();
+    chips.push("theme set: " + subjects.map(id => EL[id].name).join(", "));
+  }
+  /* named colours, in order of appearance */
+  const colorHits = [];
+  const sortedNames = Object.keys(COLOR_WORDS).sort((a, b) => b.length - a.length);
+  for(const nm of sortedNames){
+    const re = new RegExp("(^|[^a-z])" + nm + "([^a-z]|$)", "g");
+    let m;
+    while((m = re.exec(work)) !== null){ colorHits.push({ name: nm, hex: COLOR_WORDS[nm], at: m.index }); work = work.replace(re, "$1 $2"); re.lastIndex = 0; }
+  }
+  colorHits.sort((a, b) => a.at - b.at);
+  for(const ch of colorHits){ if(!colors.includes(ch.hex)){ colors.push(ch.hex); chips.push("colour: " + ch.name); } }
+  if(/\bborder\b/.test(work) && borderW === null && !borderColor) chips.push("border: sheet default");
+  /* leftovers = honestly not understood */
+  const leftovers = work.replace(/[^a-z\s]/g, " ").split(/\s+/).filter(w => w && !STOPWORDS.has(w) && !CAT_WORDS.includes(w));
+  return { subjects, wordText, style, layout, count, colors, borderW, borderColor, chips, unknown: [...new Set(leftovers)] };
+}
+async function applyPromptText(raw, opts){
+  opts = opts || {};
+  const p = parsePrompt(raw);
+  const status = $("promptStatus"), chipsEl = $("promptChips");
+  chipsEl.innerHTML = p.chips.map(c => `<span class="chip">${escXML(c)}</span>`).join("") +
+    p.unknown.map(u => `<span class="chip warn">Not understood: ${escXML(u)}</span>`).join("");
+  if(!p.subjects.length && !p.wordText){
+    status.className = "prompt-status err";
+    status.textContent = "I could not find any known subject or word text in that prompt — nothing was changed. Try naming an animal, food, plant, icon or holiday subject, or add text: \"your words\".";
+    return { ok: false, parsed: p };
+  }
+  state.prompt = raw;
+  if(p.style) state.style = p.style;
+  if(p.layout) state.layout = p.layout;
+  if(p.borderW !== null) state.borderW = p.borderW;
+  if(p.borderColor) state.borderColor = p.borderColor;
+  const cols = p.colors.slice();
+  let onColor = null;
+  if(p.wordText && cols.length >= 2 && /\bon\b/i.test(raw)){ onColor = cols[1]; }
+  const count = p.count || (state.layout === "single" ? 1 : Math.max(p.subjects.length, 1));
+  const list = [];
+  const total = p.subjects.length ? count : 0;
+  for(let i = 0; i < total; i++){
+    const subjIx = i % p.subjects.length;
+    const id = p.subjects[subjIx];
+    const st = newSticker(id);
+    if(cols.length){
+      /* colours follow the subject, so every cat shares one palette colour
+         and the next subject takes the next colour — no green pizzas.
+         White-bodied subjects (snowman, panda, ghost, cloud) keep their
+         white: a red snowman stops reading as a snowman. */
+      if(!EL[id].lockMain){
+        st.colors.main = cols[subjIx % cols.length];
+        st.colors.tint = shade(st.colors.main, 48); st.colors.shade = shade(st.colors.main, -22);
+      }
+      if(cols.length > 1) st.colors.accent = cols[(subjIx + 1) % cols.length];
+    }
+    list.push(st);
+  }
+  if(p.wordText){
+    const w = newWordSticker(p.wordText);
+    if(cols.length) { w.colors.main = cols[0]; w.colors.tint = shade(cols[0], 48); w.colors.shade = shade(cols[0], -22); }
+    if(onColor) w.borderColor = onColor;
+    try{ await outlineWord(w); }catch(e){ status.className = "prompt-status err"; status.textContent = e.message; }
+    list.push(w);
+  }
+  state.stickers = list;
+  state.sel = list.length ? list[0].id : null;
+  doLayout();
+  syncSheetControls();
+  if(!opts.skipHist) pushHist();
+  refresh();
+  status.className = "prompt-status ok";
+  status.textContent = `Built ${list.length} sticker${list.length === 1 ? "" : "s"} from your prompt.` + (p.unknown.length ? " Some words were not understood (see red chips) — the rest was applied exactly." : "");
+  return { ok: true, parsed: p };
+}
+/* ================= refine ================= */
+function findElementByWord(word){
+  word = String(word || "").toLowerCase().replace(/s$/, "");
+  for(const [phrase, id] of ALIASES) if(phrase === word || phrase.replace(/s$/, "") === word) return id;
+  for(const [id, def] of Object.entries(EL)) if(def.name.toLowerCase() === word) return id;
+  return null;
+}
+function parseRefine(raw){
+  const t = " " + String(raw || "").toLowerCase().replace(/\s+/g, " ") + " ";
+  const acts = [];
+  let m;
+  if((m = t.match(/\badd (?:a |an |the )?([a-z ]+?)(?: sticker)?\s*$/)) || (m = t.match(/\badd (?:a |an |the )?([a-z]+)/))){
+    const id = findElementByWord(m[1].trim());
+    if(id) acts.push({ type: "add", id });
+  }
+  if((m = t.match(/\bremove (?:the )?([a-z]+)/)) || (m = t.match(/\bdelete (?:the )?([a-z]+)/))){
+    const id = findElementByWord(m[1]);
+    if(id) acts.push({ type: "remove", id });
+  }
+  const sizeM = t.match(/\bmake (?:the )?([a-z]+) (bigger|smaller)\b/) || t.match(/\b([a-z]+) (bigger|smaller)\b/);
+  if(sizeM && !acts.length){
+    const id = findElementByWord(sizeM[1]);
+    acts.push({ type: "resize", id: id || null, dir: sizeM[2] });
+  } else if(/\b(bigger|smaller)\b/.test(t) && !acts.length){
+    acts.push({ type: "resize", id: null, dir: t.match(/\b(bigger|smaller)\b/)[1] });
+  }
+  if(/\bborder thicker\b/.test(t) || /\bthicker border\b/.test(t)) acts.push({ type: "borderW", delta: 5 });
+  if(/\bborder thinner\b/.test(t) || /\bthinner border\b/.test(t)) acts.push({ type: "borderW", delta: -5 });
+  if(/\bno border\b/.test(t)) acts.push({ type: "borderW", set: 0 });
+  const hexM = t.match(/#[0-9a-f]{6}\b/);
+  let colorHex = hexM ? hexM[0] : null, colorName = null;
+  if(!colorHex){
+    for(const nm of Object.keys(COLOR_WORDS).sort((a, b) => b.length - a.length)){
+      if(new RegExp("(^|[^a-z])" + nm + "([^a-z]|$)").test(t)){ colorHex = COLOR_WORDS[nm]; colorName = nm; break; }
+    }
+  }
+  if(colorHex){
+    if(/\bborder\b/.test(t)) acts.push({ type: "borderColor", hex: colorHex, name: colorName });
+    else {
+      const subjM = t.match(/\bmake (?:the )?([a-z]+) /) || t.match(/\bcolour (?:the )?([a-z]+)\b/) || t.match(/\bcolor (?:the )?([a-z]+)\b/);
+      acts.push({ type: "color", hex: colorHex, name: colorName, id: subjM ? findElementByWord(subjM[1]) : null, all: /\ball\b|\beverything\b/.test(t) });
+    }
+  }
+  return acts;
+}
+function applyRefineByText(raw){
+  const status = $("refineStatus");
+  const acts = parseRefine(raw);
+  if(!acts.length){
+    status.className = "prompt-status err";
+    status.textContent = "That refine could not be applied — nothing was changed. Try: \u201Cmake the cat bigger\u201D, \u201Cadd a star\u201D, \u201Cremove the dog\u201D, \u201Cborder pink\u201D or \u201Cborder thicker\u201D.";
+    return { ok: false, acts };
+  }
+  const done = [];
+  for(const a of acts){
+    if(a.type === "add"){
+      const st = newSticker(a.id);
+      st.x = 500; st.y = 500; st.size = 260;
+      state.stickers.push(st); state.sel = st.id; done.push("added " + EL[a.id].name);
+    } else if(a.type === "remove"){
+      const ix = state.stickers.map(s => s.el).lastIndexOf(a.id);
+      if(ix >= 0){ state.stickers.splice(ix, 1); done.push("removed " + EL[a.id].name); }
+    } else if(a.type === "resize"){
+      const target = a.id ? state.stickers.filter(s => s.el === a.id).pop() : stickerById(state.sel) || state.stickers[0];
+      if(target){ target.size = Math.round(clamp(target.size * (a.dir === "bigger" ? 1.3 : 0.77), 20, 1600)); done.push((a.dir === "bigger" ? "enlarged " : "shrunk ") + (target.kind === "word" ? "the word sticker" : EL[target.el].name)); }
+    } else if(a.type === "borderW"){
+      state.borderW = a.set != null ? a.set : clamp(state.borderW + a.delta, 0, 80);
+      done.push("border width → " + state.borderW);
+    } else if(a.type === "borderColor"){
+      state.borderColor = a.hex; done.push("border colour → " + (a.name || a.hex));
+    } else if(a.type === "color"){
+      const targets = a.all ? state.stickers : a.id ? state.stickers.filter(s => s.el === a.id) : [stickerById(state.sel) || state.stickers[0]].filter(Boolean);
+      for(const tg of targets){ tg.colors.main = a.hex; tg.colors.tint = shade(a.hex, 48); tg.colors.shade = shade(a.hex, -22); }
+      if(targets.length) done.push("recoloured " + (a.all ? "everything" : targets.length + " sticker(s)") + " → " + (a.name || a.hex));
+    }
+  }
+  if(!done.length){
+    status.className = "prompt-status err";
+    status.textContent = "That refine named something that is not on this sheet — nothing was changed.";
+    return { ok: false, acts };
+  }
+  syncSheetControls(); pushHist(); refresh();
+  status.className = "prompt-status ok";
+  status.textContent = "Refined: " + done.join(" · ") + ". Everything else stayed exactly as it was.";
+  return { ok: true, acts, done };
+}
+/* ================= layers + details ================= */
+function stickerLabel(st){ return st.kind === "word" ? "\u201C" + st.text + "\u201D" : EL[st.el].name; }
+function renderLayers(){
+  const ul = $("layerList");
+  ul.innerHTML = "";
+  state.stickers.slice().reverse().forEach(st => {
+    const li = document.createElement("li");
+    if(state.sel === st.id) li.className = "sel";
+    if(st.hidden) li.classList.add("off");
+    li.innerHTML = `<span class="el-name">${escXML(stickerLabel(st))}</span>
+      <button type="button" data-act="vis" title="Show / hide">${st.hidden ? "Show" : "Hide"}</button>
+      <button type="button" data-act="lock" title="Lock / unlock">${st.locked ? "Unlock" : "Lock"}</button>
+      <button type="button" data-act="dup" title="Duplicate">Copy</button>
+      <button type="button" data-act="up" title="Bring forward">↑</button>
+      <button type="button" data-act="down" title="Send backward">↓</button>
+      <button type="button" data-act="del" title="Delete">✕</button>`;
+    li.querySelector(".el-name").addEventListener("click", () => selectSticker(st.id));
+    li.querySelectorAll("button").forEach(b => b.addEventListener("click", ev => { ev.stopPropagation(); layerAction(st.id, b.dataset.act); }));
+    ul.appendChild(li);
+  });
+}
+function selectSticker(id){ state.sel = id; refresh(); }
+function layerAction(id, act){
+  const ix = state.stickers.findIndex(s => s.id === id);
+  if(ix < 0) return;
+  const st = state.stickers[ix];
+  if(act === "vis") st.hidden = !st.hidden;
+  else if(act === "lock") st.locked = !st.locked;
+  else if(act === "del"){ state.stickers.splice(ix, 1); if(state.sel === id) state.sel = state.stickers.length ? state.stickers[0].id : null; }
+  else if(act === "dup"){
+    const c = JSON.parse(JSON.stringify(st)); c.id = "s" + (_uid++); c.x = clamp(st.x + 36, 60, 940); c.y = clamp(st.y + 36, 60, 940);
+    state.stickers.splice(ix + 1, 0, c); state.sel = c.id;
+  }
+  else if(act === "up" && ix < state.stickers.length - 1){ state.stickers.splice(ix, 1); state.stickers.splice(ix + 1, 0, st); }
+  else if(act === "down" && ix > 0){ state.stickers.splice(ix, 1); state.stickers.splice(ix - 1, 0, st); }
+  else return;
+  pushHist(); refresh();
+}
+const ROLE_LABELS = { main:"Main", accent:"Accent", ink:"Ink / lines", leaf:"Leaf green", pop:"Pop", white:"White", blush:"Blush" };
+function renderDetails(){
+  const st = stickerById(state.sel);
+  const body = $("detBody");
+  if(!st){ $("detName").textContent = "—"; body.innerHTML = `<p class="hint">Select a sticker to edit it here.</p>`; return; }
+  $("detName").textContent = stickerLabel(st);
+  const dims = localDims(st), h = Math.round(st.size * dims.h / dims.w);
+  let html = "";
+  if(st.kind === "word"){
+    html += `<label class="fld">Word text</label><input class="txt" id="dText" type="text" value="${escXML(st.text)}">
+    <label class="fld">Font — search all Google Fonts, load by name, or upload</label>
+    <input class="txt" id="dFontSearch" type="text" placeholder="Search 1,961 families…" value="${escXML(fontDef(st.fontId).name)}">
+    <div class="font-results" id="dFontResults"></div>
+    <div class="row" style="margin-top:6px"><button type="button" class="btn" id="dFontLoad" style="flex:1">Load font by name</button>
+    <label class="btn" style="flex:1;text-align:center">Upload .ttf/.otf<input type="file" id="dFontUpload" accept=".ttf,.otf" style="display:none"></label></div>
+    <label class="fld">Weight</label><select class="sel" id="dWeight">${[400, 600, 700, 800, 900].map(w => `<option value="${w}" ${st.fontWeight === w ? "selected" : ""}>${w}</option>`).join("")}</select>`;
+  }
+  html += `<div class="ctl" style="margin-top:10px"><label>Size (width) <span>${Math.round(st.size)} × ${h}</span></label>
+    <input type="range" id="dSize" min="30" max="900" step="1" value="${Math.round(st.size)}"></div>
+    <div class="num-row"><input type="number" id="dSizeNum" value="${Math.round(st.size)}" title="Exact width — type any value"></div>
+    <div class="ctl"><label>Rotation <span>${Math.round(st.rot)}°</span></label>
+    <input type="range" id="dRot" min="-180" max="180" step="1" value="${Math.round(st.rot)}"></div>
+    <div class="ctl"><label>Opacity <span>${Math.round(st.opacity * 100)}%</span></label>
+    <input type="range" id="dOp" min="5" max="100" step="1" value="${Math.round(st.opacity * 100)}"></div>
+    <label class="fld">Position X / Y</label>
+    <div class="num-row"><input type="number" id="dX" value="${Math.round(st.x)}"><input type="number" id="dY" value="${Math.round(st.y)}"></div>
+    <div class="ctl" style="margin-top:10px"><label>Border width (this sticker) <span>${effBorderW(st)}</span></label>
+    <input type="range" id="dBorderW" min="0" max="80" step="1" value="${effBorderW(st)}"></div>
+    <label class="fld">Border colour (this sticker)</label>
+    <div class="color-row"><input type="color" id="dBorderPick" value="${effBorderColor(st)}"><input type="text" id="dBorderHex" value="${effBorderColor(st)}" spellcheck="false"></div>`;
+  const rolesUsed = new Set(stickerShapes(st).map(s => s.role));
+  const roles = ["main", "accent", "ink", "leaf", "pop", "white", "blush"].filter(r => rolesUsed.has(r) || r === "main");
+  html += `<label class="fld">Colours — any colour (picker or hex)</label>`;
+  for(const r of roles){
+    html += `<div class="color-row"><span class="cname">${ROLE_LABELS[r]}</span><input type="color" data-role="${r}" class="dColPick" value="${resolveRole(st, r)}"><input type="text" data-role="${r}" class="dColHex" value="${resolveRole(st, r)}" spellcheck="false"></div>`;
+  }
+  body.innerHTML = html;
+  const upd = (fn, histToo) => e => { fn(e); refresh(); if(histToo) pushHist(); };
+  if(st.kind === "word"){
+    $("dText").addEventListener("change", e => { st.text = e.target.value || "Hello"; outlineWord(st).then(() => { pushHist(); refresh(); }).catch(err => { $("exportStatus").className = "prompt-status err"; $("exportStatus").textContent = err.message; }); });
+    const search = $("dFontSearch"), results = $("dFontResults");
+    const showResults = () => {
+      const q = search.value.trim().toLowerCase();
+      const hits = GFONT_LIST.filter(f => !q || f.name.toLowerCase().includes(q)).slice(0, 40);
+      results.style.display = hits.length ? "block" : "none";
+      results.innerHTML = hits.map(f => `<button type="button" data-name="${escXML(f.name)}">${escXML(f.name)}</button>`).join("");
+      results.querySelectorAll("button").forEach(b => b.addEventListener("click", () => setWordFont(st, b.dataset.name)));
+    };
+    search.addEventListener("input", showResults); search.addEventListener("focus", showResults);
+    $("dFontLoad").addEventListener("click", () => setWordFont(st, search.value.trim()));
+    $("dWeight").addEventListener("change", e => { st.fontWeight = +e.target.value; outlineWord(st).then(() => { pushHist(); refresh(); }).catch(err => alert(err.message)); });
+    $("dFontUpload").addEventListener("change", async e => {
+      const f = e.target.files[0]; if(!f) return;
+      const buf = await f.arrayBuffer();
+      const id = "upload-" + slugOf(f.name.replace(/\.(ttf|otf)$/i, ""));
+      dynFonts[id] = { id, name: f.name.replace(/\.(ttf|otf)$/i, ""), pkg: "", weights: { 400: f.name }, buffer: buf, dyn: true };
+      st.fontId = id;
+      try{ await outlineWord(st); pushHist(); refresh(); }catch(err){ alert(err.message); }
+    });
+  }
+  $("dSize").addEventListener("input", upd(e => { st.size = +e.target.value; }));
+  $("dSize").addEventListener("change", () => pushHist());
+  $("dSizeNum").addEventListener("change", upd(e => { st.size = clamp(+e.target.value || st.size, 10, 2400); }, true));
+  $("dRot").addEventListener("input", upd(e => { st.rot = +e.target.value; }));
+  $("dRot").addEventListener("change", () => pushHist());
+  $("dOp").addEventListener("input", upd(e => { st.opacity = +e.target.value / 100; }));
+  $("dOp").addEventListener("change", () => pushHist());
+  $("dX").addEventListener("change", upd(e => { st.x = +e.target.value || 0; }, true));
+  $("dY").addEventListener("change", upd(e => { st.y = +e.target.value || 0; }, true));
+  $("dBorderW").addEventListener("input", upd(e => { st.borderW = +e.target.value; }));
+  $("dBorderW").addEventListener("change", () => pushHist());
+  const bp = $("dBorderPick"), bh = $("dBorderHex");
+  bp.addEventListener("input", upd(e => { st.borderColor = e.target.value; }));
+  bp.addEventListener("change", () => pushHist());
+  bh.addEventListener("change", upd(e => { const v = normHex(e.target.value); if(v) st.borderColor = v; }, true));
+  body.querySelectorAll(".dColPick").forEach(p => {
+    p.addEventListener("input", upd(e => setRoleColor(st, p.dataset.role, e.target.value)));
+    p.addEventListener("change", () => pushHist());
+  });
+  body.querySelectorAll(".dColHex").forEach(p => p.addEventListener("change", upd(e => { const v = normHex(e.target.value); if(v) setRoleColor(st, p.dataset.role, v); }, true)));
+}
+async function setWordFont(st, name){
+  if(!name) return;
+  const hit = GFONT_LIST.find(f => f.name.toLowerCase() === name.toLowerCase());
+  const def = hit ? dynDefFor(hit.name, hit.weights) : dynDefFor(name, [400, 700, 800]);
+  const prev = st.fontId;
+  st.fontId = def.id;
+  try{ await outlineWord(st); pushHist(); refresh(); }
+  catch(e){ st.fontId = prev; try{ await outlineWord(st); }catch(_){} refresh(); $("exportStatus").className = "prompt-status err"; $("exportStatus").textContent = e.message; }
+}
+function setRoleColor(st, role, hex){
+  if(role === "tint"){ st.colors.tint = hex; return; }
+  if(role === "shade"){ st.colors.shade = hex; return; }
+  st.colors[role] = hex;
+  if(role === "main"){ st.colors.tint = shade(hex, 48); st.colors.shade = shade(hex, -22); }
+}
+function normHex(v){
+  v = String(v || "").trim();
+  if(/^#?[0-9a-f]{6}$/i.test(v)) return "#" + v.replace("#", "").toLowerCase();
+  if(/^#?[0-9a-f]{3}$/i.test(v)) return "#" + v.replace("#", "").split("").map(c => c + c).join("").toLowerCase();
+  return null;
+}
+/* ================= stage pointer editing ================= */
+let dragCtx = null;
+function svgPoint(evt){
+  const svg = $("stageSvg"), r = svg.getBoundingClientRect();
+  return { x: (evt.clientX - r.left) / r.width * 1000, y: (evt.clientY - r.top) / r.height * 1000 };
+}
+function bindStageEvents(){
+  const svg = $("stageSvg");
+  svg.querySelectorAll(".stk").forEach(g => {
+    g.addEventListener("pointerdown", e => {
+      const st = stickerById(g.dataset.id);
+      if(!st) return;
+      selectSticker(st.id);
+      if(st.locked) return;
+      const p = svgPoint(e);
+      dragCtx = { id: st.id, mode: "move", sx: p.x, sy: p.y, ox: st.x, oy: st.y, moved: false };
+      svg.setPointerCapture(e.pointerId);
+      e.preventDefault();
+    });
+  });
+  svg.querySelectorAll(".handle").forEach(hd => {
+    hd.addEventListener("pointerdown", e => {
+      const st = stickerById(hd.dataset.id);
+      if(!st || st.locked) return;
+      const p = svgPoint(e);
+      dragCtx = { id: st.id, mode: "resize", cx: st.x, cy: st.y, d0: Math.max(10, Math.hypot(p.x - st.x, p.y - st.y)), s0: st.size, moved: false };
+      svg.setPointerCapture(e.pointerId);
+      e.preventDefault(); e.stopPropagation();
+    });
+  });
+}
+$("stageSvg").addEventListener("pointermove", e => {
+  if(!dragCtx) return;
+  const st = stickerById(dragCtx.id); if(!st) return;
+  const p = svgPoint(e);
+  if(dragCtx.mode === "move"){ st.x = R2(dragCtx.ox + p.x - dragCtx.sx); st.y = R2(dragCtx.oy + p.y - dragCtx.sy); }
+  else { const d = Math.hypot(p.x - dragCtx.cx, p.y - dragCtx.cy); st.size = Math.round(clamp(dragCtx.s0 * d / dragCtx.d0, 20, 2000)); }
+  dragCtx.moved = true;
+  refresh();
+});
+$("stageSvg").addEventListener("pointerup", () => { if(dragCtx && dragCtx.moved) pushHist(); dragCtx = null; });
+/* ================= metadata ================= */
+function kwList(){
+  const names = [...new Set(state.stickers.filter(s => s.kind === "el").map(s => EL[s.el].name.toLowerCase()))];
+  const cats = [...new Set(state.stickers.filter(s => s.kind === "el").map(s => EL[s.el].cat))];
+  const pool = ["sticker", "stickers", "sticker sheet", "die cut sticker", "die cut stickers", "vinyl sticker", "cute sticker", "kawaii sticker", "sticker pack", "transparent background", "white border", "kiss cut sticker", "printable stickers", "digital sticker", "planner stickers", "journal stickers", "scrapbook stickers", "water bottle sticker", "laptop sticker", "clipart", "illustration", "decal", "sticker set", "sticker collection", "flat design", "cartoon sticker", "cute clipart", "decorative stickers", "sticker bundle", "vector sticker"];
+  for(const n of names){ pool.push(n + " sticker", n); }
+  for(const c of cats) pool.push(c + " stickers");
+  pool.push(state.style + " sticker", state.style + " stickers");
+  if(state.stickers.some(s => s.kind === "word")) pool.push("word sticker", "quote sticker", "motivational sticker", "text sticker");
+  const seen = new Set(), out = [];
+  for(const k of pool){ const key = k.trim().toLowerCase(); if(key && !seen.has(key)){ seen.add(key); out.push(k.trim()); } }
+  const fillers = ["kids stickers", "fun stickers", "aesthetic stickers", "sticker art", "hand drawn style", "pastel stickers", "colourful stickers", "element set", "icon sticker", "emoji style", "reward stickers", "teacher stickers", "bullet journal", "notebook stickers", "phone case sticker", "skateboard sticker", "helmet sticker", "car window decal", "party stickers", "birthday stickers", "school stickers", "craft stickers", "diy stickers", "label stickers", "seal stickers"];
+  for(const f of fillers){ if(out.length >= 45) break; if(!seen.has(f)){ seen.add(f); out.push(f); } }
+  return out.slice(0, 45);
+}
+function buildMeta(){
+  const names = [...new Set(state.stickers.filter(s => s.kind === "el").map(s => EL[s.el].name))];
+  const words = state.stickers.filter(s => s.kind === "word").map(s => s.text);
+  const subjectTxt = names.length ? names.join(", ") : "Word";
+  const styleName = { cute: "Cute kawaii", flat: "Flat", outline: "Outline", duotone: "Duotone" }[state.style] || "Cute kawaii";
+  const title = `${styleName} ${subjectTxt} sticker sheet — die-cut stickers with white border on transparent background`;
+  const description = `${styleName} sticker sheet with ${state.stickers.length} die-cut stickers (${subjectTxt}${words.length ? "; word sticker \u201C" + words.join("\u201D, \u201C") + "\u201D" : ""}), each with a thick white border, on a transparent background. Original code-drawn vector-style artwork for planners, journals, laptops, water bottles and scrapbooking.`;
+  return { title, description, keywords: kwList() };
+}
+function buildCSV(){
+  const m = buildMeta();
+  const q = v => '"' + String(v).replace(/"/g, '""') + '"';
+  return "filename,title,description,keywords\n" + [q($("fileName").value || "sticker-sheet"), q(m.title), q(m.description), q(m.keywords.join(", "))].join(",") + "\n";
+}
+function renderMeta(){
+  const m = buildMeta();
+  $("metaOut").innerHTML = `<b>${escXML(m.title)}</b><div>${escXML(m.description)}</div><div class="kw" style="margin-top:5px">${m.keywords.length} keywords: ${escXML(m.keywords.join(", "))}</div>`;
+}
+/* ================= export ================= */
+let exportFmt = "png";
+function download(blob, name){
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 400);
+}
+function svgToPNGBlob(svgStr, w, h){
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(new Blob([svgStr], { type: "image/svg+xml;charset=utf-8" }));
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement("canvas"); c.width = w; c.height = h;
+      c.getContext("2d").drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(url);
+      c.toBlob(b => b ? resolve(b) : reject(new Error("PNG render failed")), "image/png");
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("SVG could not be rasterised")); };
+    img.src = url;
+  });
+}
+function stickerOwnSVG(st, pad){
+  const dims = localDims(st), bw = effBorderW(st);
+  const w = st.size + 2 * bw + 2 * pad, h = st.size * dims.h / dims.w + 2 * bw + 2 * pad;
+  const cx = st.size / 2 + bw + pad, cy = h / 2;
+  const one = Object.assign({}, st, { x: cx, y: cy, rot: 0, opacity: 1, hidden: false });
+  return { svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${R2(w)} ${R2(h)}" width="${Math.round(w * 2)}" height="${Math.round(h * 2)}">${stickerGroupSVG(one, true)}</svg>`, w, h };
+}
+async function exportNow(){
+  const status = $("exportStatus");
+  const base = ($("fileName").value || "sticker-sheet").replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "-").toLowerCase() || "sticker-sheet";
+  status.className = "prompt-status"; status.textContent = "Preparing export…";
+  try{
+    if(exportFmt === "csv"){ download(new Blob([buildCSV()], { type: "text/csv" }), base + ".csv"); }
+    else if(exportFmt === "svg"){ download(new Blob([buildSVGString()], { type: "image/svg+xml" }), base + ".svg"); }
+    else if(exportFmt === "png"){
+      const blob = await svgToPNGBlob(buildSVGString(), 5000, 5000);
+      download(blob, base + ".png");
+    }
+    else if(exportFmt === "zip"){
+      if(typeof JSZip === "undefined") throw new Error("ZIP library (JSZip) could not load — check your connection.");
+      const zip = new JSZip();
+      zip.file(base + ".svg", buildSVGString());
+      zip.file(base + "-metadata.csv", buildCSV());
+      zip.file(base + "-sheet.png", await svgToPNGBlob(buildSVGString(), 5000, 5000));
+      const vis = state.stickers.filter(s => !s.hidden);
+      for(let i = 0; i < vis.length; i++){
+        const st = vis[i];
+        const own = stickerOwnSVG(st, 10);
+        const scale = 1200 / Math.max(own.w, own.h);
+        const blob = await svgToPNGBlob(own.svg, Math.round(own.w * scale), Math.round(own.h * scale));
+        const nm = (st.kind === "word" ? "word-" + st.text : EL[st.el].name).toLowerCase().replace(/[^\w]+/g, "-");
+        zip.file(`${base}-${String(i + 1).padStart(2, "0")}-${nm}.png`, blob);
+      }
+      download(await zip.generateAsync({ type: "blob" }), base + ".zip");
+    }
+    status.className = "prompt-status ok"; status.textContent = "Export downloaded (" + exportFmt.toUpperCase() + ").";
+  }catch(e){
+    status.className = "prompt-status err"; status.textContent = e.message;
+  }
+}
+/* ================= sheet controls ================= */
+function syncSheetControls(){
+  $("selLayout").value = state.layout;
+  $("selStyle").value = state.style;
+  $("rngBorderW").value = state.borderW;
+  $("borderWVal").textContent = state.borderW;
+  $("borderPick").value = state.borderColor;
+  $("borderHex").value = state.borderColor;
+}
+function buildElementGrid(){
+  const grid = $("elGrid");
+  grid.innerHTML = "";
+  for(const def of Object.values(EL)){
+    const b = document.createElement("button");
+    b.type = "button";
+    const probe = { colors: defaultColors(def.id), style: "flat" };
+    const paths = def.shapes.map(sh => `<path d="${shapeToPath(sh)}" fill="${styledFill(probe, sh.role)}"${sh.tr ? ` transform="${sh.tr}"` : ""}${sh.fr ? ` fill-rule="evenodd"` : ""}/>`).join("");
+    b.innerHTML = `<svg viewBox="0 0 100 100">${paths}</svg><span>${def.name}</span>`;
+    b.title = "Add " + def.name;
+    b.addEventListener("click", () => addElement(def.id));
+    grid.appendChild(b);
+  }
+}
+function addElement(id){
+  const st = newSticker(id);
+  st.x = 500; st.y = 500; st.size = 260;
+  state.stickers.push(st); state.sel = st.id;
+  pushHist(); refresh();
+}
+/* ================= wiring ================= */
+$("applyPrompt").addEventListener("click", () => applyPromptText($("promptText").value));
+document.querySelectorAll(".examples button").forEach(b => b.addEventListener("click", () => { $("promptText").value = b.dataset.ex; applyPromptText(b.dataset.ex); }));
+$("applyRefine").addEventListener("click", () => applyRefineByText($("refineText").value));
+$("refineText").addEventListener("keydown", e => { if(e.key === "Enter") applyRefineByText($("refineText").value); });
+$("selLayout").addEventListener("change", e => { state.layout = e.target.value; doLayout(); pushHist(); refresh(); });
+$("selStyle").addEventListener("change", e => { state.style = e.target.value; state.stickers.forEach(s => s.style = state.style); pushHist(); refresh(); });
+$("rngBorderW").addEventListener("input", e => { state.borderW = +e.target.value; $("borderWVal").textContent = state.borderW; refresh(); });
+$("rngBorderW").addEventListener("change", () => pushHist());
+$("borderPick").addEventListener("input", e => { state.borderColor = e.target.value; $("borderHex").value = state.borderColor; refresh(); });
+$("borderPick").addEventListener("change", () => pushHist());
+$("borderHex").addEventListener("change", e => { const v = normHex(e.target.value); if(v){ state.borderColor = v; syncSheetControls(); pushHist(); refresh(); } });
+$("btnRelayout").addEventListener("click", () => { doLayout(); pushHist(); refresh(); });
+$("btnAddWord").addEventListener("click", async () => {
+  const w = newWordSticker("Hello");
+  state.stickers.push(w); state.sel = w.id;
+  try{ await outlineWord(w); }catch(e){ $("exportStatus").className = "prompt-status err"; $("exportStatus").textContent = e.message; }
+  pushHist(); refresh();
+});
+$("btnUndo").addEventListener("click", undo);
+$("btnRedo").addEventListener("click", redo);
+$("bgToggle").querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+  $("bgToggle").querySelectorAll("button").forEach(x => x.classList.remove("active"));
+  b.classList.add("active");
+  $("stageBox").className = "stage-box " + b.dataset.bg;
+}));
+$("fmtTabs").querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+  $("fmtTabs").querySelectorAll("button").forEach(x => x.classList.remove("active"));
+  b.classList.add("active"); exportFmt = b.dataset.fmt;
+  $("btnExport").textContent = { png: "Export sheet PNG · 5000 × 5000", svg: "Export sheet SVG · outlined paths", zip: "Export ZIP · every sticker as PNG", csv: "Export metadata CSV · 45 keywords" }[exportFmt];
+}));
+$("btnExport").addEventListener("click", exportNow);
+$("topExport").addEventListener("click", exportNow);
+/* ================= init + API ================= */
+buildElementGrid();
+applyPromptText($("promptText").value, { skipHist: true }).then(() => pushHist());
+window.__sticker = { state, EL, CATEGORIES, parsePrompt, parseRefine, applyPromptText, applyRefineByText, buildSVGString, buildCSV, kwList, buildMeta, selectSticker, layerAction, undo, redo, addElement, outlineWord, doLayout, stickerById, stickerOwnSVG, newWordSticker, setWordFont, snapshot, svgToPNGBlob, exportNow };
+
+</script>
+</body>
+</html>
