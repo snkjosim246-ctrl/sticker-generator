@@ -288,7 +288,7 @@ const COLOR_WORDS = {
   turquoise:"#2ec4b6", lime:"#a3d635", olive:"#7a8b3d", maroon:"#8e2f45", beige:"#e8d5b5",
   terracotta:"#e2725b", sage:"#a8c3a0", lilac:"#cdb4f0", rose:"#f26076", magenta:"#d6339e",
   "light pink":"#ffc7d6", "dark green":"#1e6b34", "light blue":"#bfe3f7", "dark blue":"#1d4e89",
-  "light green":"#b5e48c", "rose gold":"#e8b4a0", "blush pink":"#f7c8d0", chocolate:"#6b4226",
+  "light green":"#b5e48c", silver:"#c7ccd6", "rose gold":"#e8b4a0", "blush pink":"#f7c8d0", chocolate:"#6b4226",
   caramel:"#c98a4b", honey:"#eda93c", ivory:"#fffaf0", charcoal:"#3d434f", tan:"#d2a679",
   khaki:"#b8a77a", mustard:"#e3b505", plum:"#7d3c6d", berry:"#a4133c", apricot:"#fbcba7",
   butter:"#ffe08a", sand:"#e6cf9e", wine:"#8e2f45", forest:"#2d5a3d", ocean:"#2b6cb0"
@@ -395,7 +395,7 @@ defEl("bat", "Bat", "holiday", { main:"#4a4458", accent:"#b8a9e8" }, [
   shp("E", [50, 57, 13, 12], "main"),
   shp("C", [45, 54, 2.4], "white"), shp("C", [55, 54, 2.4], "white"),
   shp("P", ["M45 63 L48 63 L46.5 67 Z"], "white"), shp("P", ["M52 63 L55 63 L53.5 67 Z"], "white")
-], { kw:["bat"] });
+], { kw:["bat"], lockMain: true });
 /* --- food --- */
 defEl("boba", "Boba Tea", "food", { main:"#f3d9b8", accent:"#ff7fab" }, [
   shp("R", [57, 4, 8, 30, 3], "accent"),
@@ -416,7 +416,7 @@ defEl("donut", "Donut", "food", { main:"#f2a65a", accent:"#ff7fab" }, [
   shp("P", [circPath(50, 52, 29) + " " + circPath(50, 52, 10.5)], "accent"),
   shp("C", [30, 34, 4.5], "accent"), shp("C", [70, 34, 4.5], "accent"), shp("C", [26, 58, 4.5], "accent"), shp("C", [74, 58, 4.5], "accent"), shp("C", [40, 76, 4.5], "accent"), shp("C", [62, 75, 4.5], "accent"),
   shp("P", ["M33 40 L40 42 L39 45 L32 43 Z"], "white"), shp("P", ["M58 30 L65 32 L64 35 L57 33 Z"], "white"), shp("P", ["M62 62 L69 64 L68 67 L61 65 Z"], "pop"), shp("P", ["M34 62 L41 64 L40 67 L33 65 Z"], "pop")
-], { face:{ x:50, y:36 }, kw:["doughnut"] });
+], { face:{ x:50, y:36 }, kw:["doughnut"], lockMain: true });
 defEl("cupcake", "Cupcake", "food", { main:"#ff9fb2", accent:"#7d53b8" }, [
   shp("P", ["M50 12 Q74 20 71 36 Q79 48 65 51 L35 51 Q21 48 29 36 Q26 20 50 12 Z"], "main"),
   shp("C", [50, 13, 6], "pop"),
@@ -465,7 +465,7 @@ defEl("icedlatte", "Iced Latte", "food", { main:"#c98d5e", accent:"#7fd1b9" }, [
   shp("R", [36, 40, 12, 12, 3], "white"), shp("R", [52, 46, 11, 11, 3], "white"),
   shp("R", [25, 20, 50, 8, 4], "shade"),
   shp("C", [42, 74, 2.8], "ink"), shp("C", [58, 74, 2.8], "ink")
-], { face:{ x:50, y:72 }, kw:["iced latte", "latte", "iced coffee", "cold brew", "frappe"] });
+], { face:{ x:50, y:72 }, kw:["iced latte", "latte", "iced coffee", "cold brew", "frappe"], lockMain: true });
 defEl("croissant", "Croissant", "food", { main:"#d99a4e", accent:"#c07f35" }, [
   shp("P", ["M10 30 C6 48 16 64 32 72 C44 78 56 78 68 72 C84 64 94 48 90 30 C86 41 78 47 67 48 C57 49.5 43 49.5 33 48 C22 47 14 41 10 30 Z"], "main"),
   shp("P", ["M35 49.5 C33 57 34 66 37 73.5 C32.5 68 30.5 58 31.5 49 Z"], "shade"),
@@ -483,7 +483,7 @@ defEl("matcha", "Matcha Cup", "food", { main:"#fdf6ec", accent:"#8fae5d", leaf:"
   shp("E", [50, 38, 26, 7], "leaf"),
   shp("C", [42, 36, 5], "white"), shp("C", [54, 35, 6], "white"), shp("C", [63, 37, 4], "white"),
   shp("C", [42, 62, 2.8], "ink"), shp("C", [58, 62, 2.8], "ink")
-], { face:{ x:50, y:60 }, kw:["matcha cup", "matcha", "green tea", "matcha latte", "matcha tea"] });
+], { face:{ x:50, y:60 }, kw:["matcha cup", "matcha", "green tea", "matcha latte", "matcha tea"], lockMain: true });
 defEl("cinnamonroll", "Cinnamon Roll", "food", { main:"#d99a55", accent:"#f6e3c2" }, [
   shp("C", [50, 54, 34], "main"),
   shp("C", [50, 54, 26], "accent"),
@@ -492,13 +492,13 @@ defEl("cinnamonroll", "Cinnamon Roll", "food", { main:"#d99a55", accent:"#f6e3c2
   shp("C", [50, 54, 5], "shade"),
   shp("P", ["M24 40 Q32 32 40 40 Q48 48 56 40 Q64 32 72 40 L72 46 Q64 39 56 46 Q48 53 40 46 Q32 39 24 46 Z"], "white"),
   shp("C", [41, 62, 2.8], "ink"), shp("C", [59, 62, 2.8], "ink")
-], { face:{ x:50, y:60 }, kw:["cinnamon roll", "cinnamon bun", "cinnamon", "swirl bun"] });
+], { face:{ x:50, y:60 }, kw:["cinnamon roll", "cinnamon bun", "cinnamon", "swirl bun"], lockMain: true });
 defEl("coffeebean", "Coffee Bean", "food", { main:"#8a5a33", accent:"#6f4525" }, [
   shp("E", [50, 52, 27, 35], "main"),
   shp("P", ["M47 21 Q60 40 47 53 Q36 68 47 85 L53 85 Q42 68 53 53 Q64 40 53 21 Z"], "shade"),
   shp("E", [36, 36, 5, 9], "tint"),
   shp("C", [39, 62, 2.8], "ink"), shp("C", [61, 62, 2.8], "ink")
-], { face:{ x:50, y:64 }, kw:["coffee bean", "coffee beans", "bean"] });
+], { face:{ x:50, y:64 }, kw:["coffee bean", "coffee beans", "bean"], lockMain: true });
 defEl("pretzel", "Pretzel", "food", { main:"#c47f35", accent:"#a5662a" }, [
   shp("P", [circPath(50, 46, 30) + " " + circPath(50, 46, 18)], "main"),
   shp("R", [44, 32, 12, 46, 6], "main"), shp("R", [44, 32, 12, 46, 6], "main"),
@@ -602,7 +602,7 @@ defEl("leaf", "Leaf", "nature", { main:"#3fa34d", accent:"#2f7d3c" }, [
   shp("P", ["M50 12 L50 92 L46.5 92 Q47 50 46.5 14 Z"], "shade"),
   shp("P", ["M30 34 Q38 40 36 50 Q28 44 30 34 Z"], "shade"), shp("P", ["M70 34 Q62 40 64 50 Q72 44 70 34 Z"], "shade"),
   shp("P", ["M28 58 Q37 63 36 73 Q27 68 28 58 Z"], "shade"), shp("P", ["M72 58 Q63 63 64 73 Q73 68 72 58 Z"], "shade")
-], { kw:["monstera", "plant leaf"] });
+], { kw:["monstera", "plant leaf"], lockMain: true });
 defEl("flower", "Flower", "nature", { main:"#ffd93b", accent:"#ff7fab" }, [
   shp("E", [50, 29, 10.5, 16], "accent"), shp("E", [50, 29, 10.5, 16], "accent"),
   shp("E", [50, 29, 10.5, 16], "accent"), shp("E", [50, 29, 10.5, 16], "accent"),
@@ -615,7 +615,7 @@ defEl("mushroom", "Mushroom", "nature", { main:"#e63946", accent:"#fdf3d8" }, [
   shp("P", ["M39 52 L61 52 L65 83 Q50 90 35 83 Z"], "accent"),
   shp("P", ["M15 52 Q17 20 50 18 Q83 20 85 52 Q67 61 50 56 Q33 61 15 52 Z"], "main"),
   shp("C", [34, 36, 5], "white"), shp("C", [59, 29, 6], "white"), shp("C", [67, 43, 4], "white"), shp("C", [45, 44, 3.4], "white")
-], { face:{ x:50, y:70 }, kw:["toadstool"] });
+], { face:{ x:50, y:70 }, kw:["toadstool"], lockMain: true });
 defEl("rainbow", "Rainbow", "nature", { main:"#ffd93b", accent:"#f4842b" }, [
   shp("P", ["M12 62 A38 38 0 0 1 88 62 Z M19 62 A31 31 0 0 1 81 62 Z"], "pop"),
   shp("P", ["M19 62 A31 31 0 0 1 81 62 Z M26 62 A24 24 0 0 1 74 62 Z"], "accent"),
@@ -696,14 +696,93 @@ defEl("crown", "Crown", "icons", { main:"#f2b234", accent:"#e08b3e" }, [
 defEl("lightning", "Lightning", "icons", { main:"#ffd93b", accent:"#f4842b" }, [
   shp("P", ["M55 5 L23 55 L41 55 L35 95 L75 40 L55 40 Z"], "main")
 ], { kw:["bolt", "lightning bolt", "thunder"] });
+/* --- space --- */
+defEl("astronaut", "Astronaut", "space", { main:"#eef1f4", accent:"#e63946" }, [
+  shp("R", [13, 40, 15, 42, 6], "shade"),
+  shp("R", [19, 54, 11, 28, 5], "main"), shp("R", [70, 54, 11, 28, 5], "main"),
+  shp("R", [33, 84, 13, 11, 4], "main"), shp("R", [54, 84, 13, 11, 4], "main"),
+  shp("R", [30, 52, 40, 36, 10], "main"), shp("R", [30, 76, 40, 6, 3], "shade"),
+  shp("R", [40, 58, 20, 12, 3], "tint"), shp("C", [46, 64, 2.6], "pop"), shp("C", [54, 64, 2.6], "accent"),
+  shp("C", [50, 36, 24], "main"), shp("E", [50, 37, 17, 14], "ink"), shp("E", [43, 31, 6, 4], "white"),
+  shp("R", [38, 56, 24, 5, 2], "shade")
+], { kw:["spaceman", "cosmonaut"], lockMain: true });
+defEl("rocket", "Rocket", "space", { main:"#f4f6f8", accent:"#f4842b", pop:"#e63946" }, [
+  shp("P", ["M43 76 Q50 98 57 76 Q50 84 43 76 Z"], "accent"),
+  shp("P", ["M34 54 Q19 65 19 81 L34 73 Z"], "pop"), shp("P", ["M66 54 Q81 65 81 81 L66 73 Z"], "pop"),
+  shp("P", ["M50 4 Q67 20 67 52 L67 75 L33 75 L33 52 Q33 20 50 4 Z"], "main"),
+  shp("R", [33, 61, 34, 5, 2], "shade"),
+  shp("C", [50, 38, 9], "ink"), shp("C", [50, 38, 5.5], "white")
+], { kw:["rocket ship", "spaceship", "space rocket"], lockMain: true });
+defEl("planet", "Planet", "space", { main:"#7d53b8", accent:"#f2b234" }, [
+  shp("P", [ellPath(50, 56, 43, 14) + " " + ellPath(50, 56, 34, 10)], "accent"),
+  shp("C", [50, 52, 27], "main"),
+  shp("E", [41, 43, 9, 6], "tint"), shp("C", [61, 60, 5], "shade"), shp("C", [38, 62, 3.4], "shade"),
+  shp("P", ["M9 59.5 A43 14 0 0 0 91 59.5 L84.5 62.5 A34.5 10.5 0 0 1 15.5 62.5 Z"], "accent")
+], { kw:["saturn", "world"], face:{ x:50, y:50 } });
+defEl("alien", "Alien", "space", { main:"#58c472", accent:"#3fa34d" }, [
+  shp("R", [48.4, 3, 3.2, 11, 1.6], "main"), shp("C", [50, 5, 4.2], "accent"),
+  shp("P", ["M38 76 Q50 65 62 76 L64 94 L36 94 Z"], "main"),
+  shp("E", [50, 41, 26, 30], "main"),
+  shp("E", [39, 42, 7, 11], "ink"), shp("E", [61, 42, 7, 11], "ink"),
+  shp("C", [37, 37, 2], "white"), shp("C", [59, 37, 2], "white"),
+  shp("E", [50, 61, 5, 2.6], "shade")
+], { kw:["martian", "ufo alien"], lockMain: true });
+/* --- garden --- */
+defEl("tomato", "Tomato", "nature", { main:"#e63946", accent:"#c22633" }, [
+  shp("C", [50, 57, 32], "main"),
+  shp("E", [38, 41, 9, 6], "tint"),
+  shp("P", [starPath(50, 27, 16, 7)], "leaf"),
+  shp("P", ["M47 25 Q49 14 57 11 L58 18 Q52 20 51 26 Z"], "leaf")
+], { face:{ x:50, y:58 }, kw:["tomatoes"], lockMain: true });
+defEl("carrot", "Carrot", "nature", { main:"#f4842b", accent:"#e08b3e" }, [
+  shp("P", ["M42 30 Q35 11 27 7 Q37 22 44 27 Z"], "leaf"), shp("P", ["M50 28 Q49 8 43 3 Q54 15 53 27 Z"], "leaf"), shp("P", ["M58 30 Q65 11 73 7 Q63 22 56 27 Z"], "leaf"),
+  shp("P", ["M34 29 Q66 29 62 45 Q58 68 50 93 Q42 68 38 45 Q34 29 34 29 Z"], "main"),
+  shp("P", ["M40 49 L52 49 L52 52.5 L40 52.5 Z"], "shade"), shp("P", ["M43 64 L55 64 L55 67.5 L43 67.5 Z"], "shade")
+], { face:{ x:50, y:42 }, kw:["carrots"], lockMain: true });
+defEl("sunflower", "Sunflower", "nature", { main:"#ffd93b", accent:"#8a5a33" }, [
+  shp("R", [47, 66, 6, 28, 3], "leaf"),
+  shp("E", [35, 83, 11, 5], "leaf"), shp("E", [65, 87, 11, 5], "leaf"),
+  shp("P", [starPath(50, 41, 31, 18)], "main"),
+  shp("C", [50, 41, 15], "accent")
+], { face:{ x:50, y:43 }, kw:["sun flower"], lockMain: true });
+defEl("wateringcan", "Watering Can", "nature", { main:"#56b8e8", accent:"#3a86ff" }, [
+  shp("P", ["M30 50 L9 38 L13 29 L32 41 Z"], "main"), shp("E", [10, 34, 7, 9], "shade"),
+  shp("P", [ellPath(85, 58, 12, 17) + " " + ellPath(85, 58, 7, 12)], "main"),
+  shp("P", ["M36 44 Q50 27 64 44 L59.5 44 Q50 33.5 40.5 44 Z"], "main"),
+  shp("R", [28, 44, 45, 43, 6], "main"), shp("R", [28, 61, 45, 6, 3], "shade")
+], { face:{ x:50, y:54 }, kw:["watering can", "water can"] });
+defEl("bee", "Bee", "nature", { main:"#ffd93b", accent:"#f2b234" }, [
+  shp("E", [35, 25, 11, 16], "white"), shp("E", [65, 25, 11, 16], "white"),
+  shp("E", [50, 57, 26, 30], "main"),
+  shp("P", ["M30.5 43 Q50 51 69.5 43 L69.5 51.5 Q50 59.5 30.5 51.5 Z"], "ink"),
+  shp("P", ["M27.5 63 Q50 71 72.5 63 L72.5 71 Q50 79 27.5 71 Z"], "ink"),
+  shp("P", ["M45 84 L55 84 L50 95 Z"], "ink")
+], { face:{ x:50, y:36 }, kw:["bumblebee", "bumble bee", "honey bee"], lockMain: true });
+defEl("witchhat", "Witch Hat", "holiday", { main:"#33313d", accent:"#7d53b8", pop:"#f2b234" }, [
+  shp("P", ["M50 5 Q59 30 69 63 L31 63 Q40 33 50 5 Z"], "main"),
+  shp("P", ["M50 5 Q59 30 69 63 L55 63 Q53 30 50 5 Z"], "shade"),
+  shp("P", ["M34.5 51 L65.5 51 L69 63 L31 63 Z"], "accent"), shp("R", [44, 52.5, 12, 8.5, 2], "pop"),
+  shp("P", [starPath(74, 26, 6.5, 2.8)], "pop"),
+  shp("E", [50, 67, 39, 9], "main")
+], { kw:["witch hat", "witch's hat", "wizard hat"], lockMain: true });
+defEl("candy", "Candy", "holiday", { main:"#ff7fab", accent:"#ff4d8d" }, [
+  shp("P", ["M29 50 L7 33 L12 50 L7 67 Z"], "accent"), shp("P", ["M71 50 L93 33 L88 50 L93 67 Z"], "accent"),
+  shp("C", [50, 50, 23], "main"),
+  shp("P", ["M39 31.5 Q46 50 39 68.5 L46.5 68.5 Q52.5 50 46.5 31.5 Z"], "white"), shp("P", ["M56 31.5 Q62 50 56 68.5 L62.5 68.5 Q68.5 50 62.5 31.5 Z"], "white")
+], { face:{ x:50, y:50 }, kw:["sweet", "wrapped candy", "candies"] });
 /* --- holiday --- */
 defEl("pumpkin", "Pumpkin", "holiday", { main:"#f4842b", accent:"#3fa34d" }, [
+  shp("P", ["M46 33 Q48 19 59 16 L61 23 Q53 25 52.5 33 Z"], "leaf"),
+  shp("E", [50, 59, 35, 27], "main"),
+  shp("P", ["M35 35 Q29 59 35 83 L38.5 83 Q33 59 38.5 35 Z"], "shade"), shp("P", ["M65 35 Q71 59 65 83 L61.5 83 Q67 59 61.5 35 Z"], "shade")
+], { kw:["halloween pumpkin"], lockMain: true });
+defEl("jackolantern", "Jack-o'-Lantern", "holiday", { main:"#f4842b", accent:"#3fa34d" }, [
   shp("P", ["M46 33 Q48 19 59 16 L61 23 Q53 25 52.5 33 Z"], "leaf"),
   shp("E", [50, 59, 35, 27], "main"),
   shp("P", ["M35 35 Q29 59 35 83 L38.5 83 Q33 59 38.5 35 Z"], "shade"), shp("P", ["M65 35 Q71 59 65 83 L61.5 83 Q67 59 61.5 35 Z"], "shade"),
   shp("P", ["M31 53 L40 42 L49 53 Z"], "ink"), shp("P", ["M51 53 L60 42 L69 53 Z"], "ink"),
   shp("P", ["M29 66 L37 72.5 L43.5 66 L50 73.5 L56.5 66 L63 72.5 L71 66 L68.5 77 L31.5 77 Z"], "ink")
-], { kw:["halloween pumpkin", "jack o lantern"] });
+], { kw:["jack o lantern", "jack-o-lantern", "jackolantern"], lockMain: true });
 defEl("ghost", "Ghost", "holiday", { main:"#ffffff", accent:"#b8a9e8" }, [
   shp("P", ["M27 88 L27 45 Q27 19 50 19 Q73 19 73 45 L73 88 L62.5 77 L54 88 L46 77 L37.5 88 Z"], "main"),
   shp("C", [41, 46, 3.6], "ink"), shp("C", [59, 46, 3.6], "ink"),
@@ -798,7 +877,9 @@ const CATEGORIES = {
   holiday: ["pumpkin", "ghost", "xmastree", "snowman", "egg", "bat"],
   faces: ["happyface", "winkface", "sleepyface", "loveface"],
   christmas: ["snowman", "xmastree", "gift", "snowflake", "star"],
-  halloween: ["pumpkin", "ghost", "bat", "moon"],
+  halloween: ["pumpkin", "jackolantern", "ghost", "bat", "moon", "witchhat", "candy"],
+  space: ["astronaut", "rocket", "planet", "alien", "moon", "star"],
+  garden: ["tomato", "carrot", "pumpkin", "sunflower", "wateringcan", "bee", "mushroom", "leaf"],
   plants: ["cactus", "leaf", "mushroom", "flower"]
 };
 /* cute face overlay (eyes are already drawn; adds smile + blush) */
@@ -1229,7 +1310,7 @@ ALIASES.sort((a, b) => b[0].length - a[0].length);
 const CAT_WORDS = Object.keys(CATEGORIES);
 const STOPWORDS = new Set(["a","an","the","of","and","with","make","me","please","sticker","stickers","sheet","single","cute","kawaii","flat","outline","duotone","thick","thin","no","border","background","style","design","set","pack","grid","scattered","on","in","for","color","colour","colors","colours","word","text","by","from","my","some","one","die","cut","white","it","its","very","really","just","printable","digital",
 "cozy","cosy","warm","pastel","aesthetic","vintage","retro","bright","soft","bold","title","panel","labelled","labeled","labels","label","funny","sweet","yummy","delicious","tasty","fresh","happy","fun","under","assorted","various","mixed","mix","collection","featuring","including","inspired","theme","themed","vibe","vibes","transparent","laptop","planner","journal","scrapbook","notebook","bottle","phone","case","decor","decorative","decoration","kids","children","school","all","each","every","per","page","pages",
-"borders","icon","build","building","built","self","contained","self-contained","single-file","file","files","html","web","app","application","website","tool","generator","studio","include","includes","ensure","reliable","turns","turn","into","complete","using","used","provides","provide","features","feature","functionality","preview","previewing","instant","export","png","download","diverse","themes","sets","illustrations","illustration","outer","lines","drop","shadows","clean","backgrounds","generation","across","such","that","or","as","prompt","prompts","sheets","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen","twenty"]);
+"adventure","rustic","earthy","deep","pale","vivid","borders","icon","build","building","built","self","contained","self-contained","single-file","file","files","html","web","app","application","website","tool","generator","studio","include","includes","ensure","reliable","turns","turn","into","complete","using","used","provides","provide","features","feature","functionality","preview","previewing","instant","export","png","download","diverse","themes","sets","illustrations","illustration","outer","lines","drop","shadows","clean","backgrounds","generation","across","such","that","or","as","prompt","prompts","sheets","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen","twenty"]);
 const NUMWORDS = { one:1, two:2, three:3, four:4, five:5, six:6, seven:7, eight:8, nine:9, ten:10, eleven:11, twelve:12, thirteen:13, fourteen:14, fifteen:15, sixteen:16, seventeen:17, eighteen:18, nineteen:19, twenty:20 };
 function mixHex(a, b, t){
   const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16);
@@ -1241,6 +1322,7 @@ function mixHex(a, b, t){
 const PASTEL_PALETTE = ["#ffb3c9", "#a8e6cf", "#fdf3d8", "#cdb4f0"];
 const WARM_PASTEL_PALETTE = ["#ffcf9f", "#ffb38a", "#ffe8c9", "#f6a97c"];
 const WARM_PALETTE = ["#ffb38a", "#f2b234", "#ff7f6b", "#e2725b"];
+const EARTHY_PALETTE = ["#c96f2e", "#7a8b3d", "#b08968", "#e2725b"];
 const VINTAGE_PALETTE = ["#b08968", "#7f5539", "#a3b18a", "#ddb892"];
 function findSubjects(work){
   const hits = [];
@@ -1273,13 +1355,36 @@ function parsePrompt(raw){
   let wordText = null;
   const qm = !setName && (String(raw || "").match(/text:\s*"([^"]+)"/i) || String(raw || "").match(/"([^"]+)"/));
   if(qm){ wordText = qm[1].trim(); work = work.replace(/"[^"]*"/g, " ").replace(/\s+/g, " "); work = work.replace(/text:/g, " "); chips.push("word: \u201C" + wordText + "\u201D"); }
+  /* NEGATION PASS FIRST (spec §2): "no X / without X / not X / never X"
+     blanks the whole span to the next comma, so nothing inside it can be
+     picked up positively; the excluded colours/moods are recorded and
+     enforced again on the finished palette below. */
+  const excludedColors = new Set(), excludedMoods = new Set();
+  let negBorder = false;
+  work = work.replace(/\b(?:no|without|not|never)\s+([^,.;]+)/g, (m, span) => {
+    const sp = " " + span.trim() + " ";
+    for(const nm of Object.keys(COLOR_WORDS)) if(new RegExp("(^|[^a-z])" + nm.replace(/ /g, "[ ]") + "([^a-z]|$)").test(sp)) excludedColors.add(COLOR_WORDS[nm]);
+    for(const mw of ["pastel", "warm", "soft", "bright", "bold", "vintage", "cozy", "cute"]) if(new RegExp("\\b" + mw + "\\b").test(sp)) excludedMoods.add(mw);
+    if(/\bborder\b/.test(sp)) negBorder = true;
+    return " ";
+  });
+  for(const hex of excludedColors){ const nm = COLOR_NAMES[hex]; if(nm) chips.push("excluded colour: " + nm); }
+  if(excludedMoods.size) chips.push("excluded: " + [...excludedMoods].join(", "));
+  /* shade modifiers: deep / pale / vivid steer every named colour */
+  let shadeMod = 0;
+  if(/\bdeep\b/.test(work)) shadeMod -= 22;
+  if(/\bpale\b/.test(work)) shadeMod += 26;
+  if(/\bvivid\b/.test(work)) shadeMod -= 8;
+  /* a colour word directly before a subject belongs to THAT subject
+     ("black cat") — recorded now, applied per-sticker at build time */
+  const subjectColors = {};
   /* hex colours, in order of appearance */
   const colors = [];
   work = work.replace(/#[0-9a-f]{6}\b/g, m => { colors.push(m); chips.push("colour " + m); return " "; });
   /* border width first (thick / thin may sit words away from "border",
      e.g. "thick white die-cut border") */
   let borderW = null, borderColor = null;
-  if(/\bno border\b/.test(work)){ borderW = 0; chips.push("no border"); }
+  if(negBorder || /\bno border\b/.test(work)){ borderW = 0; chips.push("no border"); }
   else if(/\bthick\b/.test(work) && /\bborder\b/.test(work)){ borderW = 20; chips.push("thick border"); }
   else if(/\bthin\b/.test(work) && /\bborder\b/.test(work)){ borderW = 7; chips.push("thin border"); }
   /* a colour named next to the word "border" belongs to the border, not the art */
@@ -1322,8 +1427,10 @@ function parsePrompt(raw){
     pastel: /\bpastel\b/.test(work), warm: /\bwarm\b/.test(work),
     soft: /\bsoft\b/.test(work), bright: /\bbright\b/.test(work),
     bold: /\bbold\b/.test(work), vintage: /\bvintage\b/.test(work) || /\bretro\b/.test(work),
-    cozy: /\bcozy\b/.test(work) || /\bcosy\b/.test(work), aesthetic: /\baesthetic\b/.test(work)
+    cozy: /\bcozy\b/.test(work) || /\bcosy\b/.test(work), aesthetic: /\baesthetic\b/.test(work),
+    earthy: /\bearthy\b/.test(work) || /\brustic\b/.test(work)
   };
+  for(const mw of excludedMoods) if(mw in mood) mood[mw] = false;
   if(mood.pastel) chips.push("palette: pastel");
   if(mood.warm) chips.push("mood: warm");
   if(mood.soft) chips.push("mood: soft");
@@ -1332,10 +1439,16 @@ function parsePrompt(raw){
   if(mood.vintage) chips.push("mood: vintage");
   if(mood.cozy) chips.push("mood: cozy");
   if(mood.aesthetic) chips.push("mood: aesthetic");
+  if(mood.earthy) chips.push("mood: earthy / rustic");
   /* categories */
   const catsHit = [];
   for(const cw of CAT_WORDS){
     if(new RegExp("\\b" + cw + "\\b").test(work)){ catsHit.push(cw); chips.push("theme: " + cw); }
+  }
+  for(const nm of Object.keys(COLOR_WORDS).sort((a, b) => b.length - a.length)){
+    for(const [phrase, id] of ALIASES){
+      if(new RegExp("(^|[^a-z])" + nm.replace(/ /g, "[ ]") + "\\s+" + phrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "s?([^a-z]|$)").test(work)) subjectColors[id] = COLOR_WORDS[nm];
+    }
   }
   /* subjects */
   const sub = findSubjects(work); work = sub.work;
@@ -1359,6 +1472,13 @@ function parsePrompt(raw){
   }
   colorHits.sort((a, b) => a.at - b.at);
   for(const ch of colorHits){ if(!colors.includes(ch.hex)){ colors.push(ch.hex); chips.push("colour: " + ch.name); } }
+  /* exclusions enforced on the applied palette, derived colours included */
+  if(excludedColors.size){
+    for(let i = colors.length - 1; i >= 0; i--) if(excludedColors.has(colors[i])) colors.splice(i, 1);
+    if(borderColor && excludedColors.has(borderColor)) borderColor = null;
+    for(const id of Object.keys(subjectColors)) if(excludedColors.has(subjectColors[id])) delete subjectColors[id];
+  }
+  if(shadeMod && colors.length){ const t = colors.map(c => shade(c, shadeMod)); colors.length = 0; colors.push(...t); chips.push(shadeMod < 0 ? "shade: deep" : "shade: pale"); }
   /* mood words steer the palette: they transform named colours, or supply
      a fitting palette when the prompt names none */
   if(colors.length && mood.warm){ const t = colors.map(c => mixHex(c, "#ff8c42", 0.18)); colors.length = 0; colors.push(...t); }
@@ -1371,7 +1491,8 @@ function parsePrompt(raw){
     else if(mood.bright) tf = c => shade(c, -6);
     if(tf){ const t = colors.map(tf); colors.length = 0; colors.push(...t); }
   } else {
-    if(mood.pastel && mood.warm) colors.push(...WARM_PASTEL_PALETTE);
+    if(mood.earthy) colors.push(...EARTHY_PALETTE);
+    else if(mood.pastel && mood.warm) colors.push(...WARM_PASTEL_PALETTE);
     else if(mood.pastel) colors.push(...PASTEL_PALETTE);
     else if(mood.warm) colors.push(...WARM_PALETTE);
     else if(mood.vintage) colors.push(...VINTAGE_PALETTE);
@@ -1383,7 +1504,7 @@ function parsePrompt(raw){
   const shortfall = (count && subjects.length && count > subjects.length) ? count - subjects.length : 0;
   /* leftovers = honestly not understood */
   const leftovers = work.replace(/[^a-z\s]/g, " ").split(/\s+/).filter(w => w && !STOPWORDS.has(w) && !CAT_WORDS.includes(w));
-  return { subjects, wordText, style, layout, count, colors, borderW, borderColor, chips, unknown: [...new Set(leftovers)], catsHit, setName, shortfall, requested: count };
+  return { subjects, wordText, style, layout, count, colors, borderW, borderColor, chips, unknown: [...new Set(leftovers)], catsHit, setName, shortfall, requested: count, subjectColors, suppressBlush: excludedMoods.has("pastel") || excludedColors.has("#ff7fab") };
 }
 async function applyPromptText(raw, opts){
   opts = opts || {};
@@ -1430,6 +1551,11 @@ async function applyPromptText(raw, opts){
       }
       if(cols.length > 1 && !EL[id].lockMain) st.colors.accent = cols[(i + 1) % cols.length];
     }
+    if(p.subjectColors && p.subjectColors[id] && !EL[id].lockMain){
+      st.colors.main = p.subjectColors[id];
+      st.colors.tint = shade(st.colors.main, 48); st.colors.shade = shade(st.colors.main, -22);
+    }
+    if(p.suppressBlush) st.colors.blush = shade(st.colors.main, 30);
     list.push(st);
   }
   if(p.wordText){
