@@ -133,6 +133,8 @@
         <button type="button" data-ex='single word sticker text: "You got this", gold, thick border'>Word sticker</button>
         <button type="button" data-ex="duotone sheet of 6 owl, fox and moon stickers, navy and cream, thin border">Duotone animals</button>
         <button type="button" data-ex="christmas sheet of 8 snowman, christmas tree, gift and snowflake stickers, red and green">Christmas</button>
+        <button type="button" data-ex="cozy coffee and bakery sheet of 6 iced latte, croissant, donut, matcha cup, cinnamon roll and coffee bean stickers, warm pastel and mint, thick white die-cut border">Bakery sheet</button>
+        <button type="button" data-ex="under the sea sticker set of 8, octopus, whale, turtle, seahorse, crab, starfish, jellyfish and seashell, soft blue and coral, thin white border, labelled set">Sea labelled set</button>
       </div>
     </section>
 
@@ -148,11 +150,27 @@
 
     <section class="blk">
       <h2>Sheet</h2>
-      <label class="fld">Layout</label>
+      <label class="fld">Set model / layout</label>
       <select class="sel" id="selLayout">
-        <option value="grid">Grid</option>
-        <option value="scattered">Scattered</option>
+        <option value="grid">Grid sheet</option>
+        <option value="titlepanel">Title-panel set (hero + set name)</option>
+        <option value="labelled">Labelled set (name under each sticker)</option>
+        <option value="scattered">Scattered sheet</option>
         <option value="single">Single sticker</option>
+      </select>
+      <label class="fld">Set name (title-panel sets — drawn as outlined paths)</label>
+      <input class="txt" id="setNameText" type="text" placeholder="e.g. Bakery Sticker Set">
+      <label class="fld">Set name &amp; label font</label>
+      <select class="sel" id="selSetFont">
+        <option value="anton">Anton</option>
+        <option value="bebas">Bebas Neue</option>
+        <option value="poppins">Poppins</option>
+        <option value="montserrat">Montserrat</option>
+        <option value="oswald">Oswald</option>
+        <option value="playfair">Playfair Display</option>
+        <option value="lora">Lora</option>
+        <option value="pacifico">Pacifico</option>
+        <option value="dancing">Dancing Script</option>
       </select>
       <label class="fld">Style</label>
       <select class="sel" id="selStyle">
@@ -223,6 +241,7 @@
       <div class="fmt-tabs" id="fmtTabs">
         <button type="button" data-fmt="png" class="active">PNG</button>
         <button type="button" data-fmt="svg">SVG</button>
+        <button type="button" data-fmt="eps">EPS</button>
         <button type="button" data-fmt="zip">ZIP</button>
         <button type="button" data-fmt="csv">CSV</button>
       </div>
@@ -230,7 +249,7 @@
       <input class="txt" id="fileName" type="text" value="sticker-sheet">
       <button type="button" class="export-main" id="btnExport" style="margin-top:10px">Export sheet PNG · 5000 × 5000</button>
       <div class="prompt-status" id="exportStatus"></div>
-      <p class="hint">PNG: transparent sheet at 5000 × 5000 px with die-cut borders baked in. SVG: pure outlined paths (text is outlined, never live text). ZIP: one transparent PNG per sticker plus the sheet, SVG and metadata CSV. Borders are part of the artwork; background stays transparent.</p>
+      <p class="hint">PNG: transparent sheet at 5000 × 5000 px with die-cut borders baked in. SVG: pure outlined paths (text is outlined, never live text), every sticker a separate named group. EPS: the same sheet as flat PostScript paths. ZIP: one transparent PNG per sticker plus the sheet, SVG, EPS and metadata CSV. Set models (title panel, labels) are baked into every export. Borders are part of the artwork; background stays transparent.</p>
     </section>
   </aside>
 </div>
@@ -267,7 +286,12 @@ const COLOR_WORDS = {
   lavender:"#b8a9e8", pink:"#ff7fab", brown:"#8a5a33", cream:"#fdf3d8", white:"#ffffff",
   black:"#2b2b33", gray:"#9aa5b1", grey:"#9aa5b1", coral:"#ff7f6b", peach:"#ffb38a",
   turquoise:"#2ec4b6", lime:"#a3d635", olive:"#7a8b3d", maroon:"#8e2f45", beige:"#e8d5b5",
-  terracotta:"#e2725b", sage:"#a8c3a0", lilac:"#cdb4f0", rose:"#f26076", magenta:"#d6339e"
+  terracotta:"#e2725b", sage:"#a8c3a0", lilac:"#cdb4f0", rose:"#f26076", magenta:"#d6339e",
+  "light pink":"#ffc7d6", "dark green":"#1e6b34", "light blue":"#bfe3f7", "dark blue":"#1d4e89",
+  "light green":"#b5e48c", "rose gold":"#e8b4a0", "blush pink":"#f7c8d0", chocolate:"#6b4226",
+  caramel:"#c98a4b", honey:"#eda93c", ivory:"#fffaf0", charcoal:"#3d434f", tan:"#d2a679",
+  khaki:"#b8a77a", mustard:"#e3b505", plum:"#7d3c6d", berry:"#a4133c", apricot:"#fbcba7",
+  butter:"#ffe08a", sand:"#e6cf9e", wine:"#8e2f45", forest:"#2d5a3d", ocean:"#2b6cb0"
 };
 const COLOR_NAMES = {}; for(const [n, h] of Object.entries(COLOR_WORDS)) if(!COLOR_NAMES[h]) COLOR_NAMES[h] = n;
 
@@ -379,7 +403,7 @@ defEl("boba", "Boba Tea", "food", { main:"#f3d9b8", accent:"#ff7fab" }, [
   shp("R", [27, 23, 46, 7, 3], "shade"),
   shp("C", [41, 79, 4.6], "ink"), shp("C", [52, 82, 4.6], "ink"), shp("C", [61, 78, 4.4], "ink"), shp("C", [46, 72, 4], "ink"), shp("C", [57, 71, 3.8], "ink"),
   shp("R", [36, 36, 5, 34, 2.5], "tint")
-], { face:{ x:50, y:52 }, kw:["boba tea", "bubble tea", "milk tea"] });
+], { face:{ x:50, y:52 }, kw:["boba tea", "bubble tea", "milk tea", "boba"] });
 defEl("coffee", "Coffee Cup", "food", { main:"#ffffff", accent:"#8a5a33" }, [
   shp("P", ["M41 8 Q37 15 41 22 L44.5 22 Q41 15 44.5 9 Z"], "shade"), shp("P", ["M55 8 Q51 15 55 22 L58.5 22 Q55 15 58.5 9 Z"], "shade"),
   shp("P", ["M70 44 Q89 47 85 61 Q82 73 70 73 L70 65 Q77 65 78 59 Q79 51 70 51 Z"], "main"),
@@ -399,7 +423,7 @@ defEl("cupcake", "Cupcake", "food", { main:"#ff9fb2", accent:"#7d53b8" }, [
   shp("P", ["M37 40 L42 42 L41 45 L36 43 Z"], "white"), shp("P", ["M56 30 L63 32 L62 35 L55 33 Z"], "white"), shp("P", ["M58 44 L65 46 L64 49 L57 47 Z"], "accent"),
   shp("P", ["M32 52 L68 52 L62 88 L38 88 Z"], "accent"),
   shp("P", ["M41 54 L43 86 L46 86 L45 54 Z"], "shade"), shp("P", ["M54 54 L55 86 L58 86 L59 54 Z"], "shade")
-], { face:{ x:50, y:36 }, kw:["muffin"] });
+], { face:{ x:50, y:36 }, kw:["muffin", "cup cake"] });
 defEl("pizza", "Pizza Slice", "food", { main:"#f7c65c", accent:"#e08b3e" }, [
   shp("P", ["M50 93 L23 29 Q50 19 77 29 Z"], "main"),
   shp("P", ["M23 29 Q50 19 77 29 L72.5 39.5 Q50 30 27.5 39.5 Z"], "accent"),
@@ -434,6 +458,137 @@ defEl("cookie", "Cookie", "food", { main:"#d99a55", accent:"#8a5a33" }, [
   shp("C", [50, 52, 33], "main"),
   shp("C", [36, 40, 4.4], "ink"), shp("C", [60, 34, 3.8], "ink"), shp("C", [66, 56, 4.4], "ink"), shp("C", [40, 64, 3.8], "ink"), shp("C", [54, 50, 3.2], "ink"), shp("C", [30, 56, 3], "ink"), shp("C", [58, 72, 3.4], "ink")
 ], { face:{ x:50, y:44 }, kw:["biscuit"] });
+defEl("icedlatte", "Iced Latte", "food", { main:"#c98d5e", accent:"#7fd1b9" }, [
+  shp("R", [57, 2, 9, 36, 4], "accent"),
+  shp("P", ["M28 26 L72 26 L67 88 Q66 92 61 92 L39 92 Q34 92 33 88 Z"], "main"),
+  shp("P", ["M29.6 35 L70.4 35 L69.2 49 L30.8 49 Z"], "tint"),
+  shp("R", [36, 40, 12, 12, 3], "white"), shp("R", [52, 46, 11, 11, 3], "white"),
+  shp("R", [25, 20, 50, 8, 4], "shade"),
+  shp("C", [42, 74, 2.8], "ink"), shp("C", [58, 74, 2.8], "ink")
+], { face:{ x:50, y:72 }, kw:["iced latte", "latte", "iced coffee", "cold brew", "frappe"] });
+defEl("croissant", "Croissant", "food", { main:"#d99a4e", accent:"#c07f35" }, [
+  shp("P", ["M10 30 C6 48 16 64 32 72 C44 78 56 78 68 72 C84 64 94 48 90 30 C86 41 78 47 67 48 C57 49.5 43 49.5 33 48 C22 47 14 41 10 30 Z"], "main"),
+  shp("P", ["M35 49.5 C33 57 34 66 37 73.5 C32.5 68 30.5 58 31.5 49 Z"], "shade"),
+  shp("P", ["M65 49.5 C67 57 66 66 63 73.5 C67.5 68 69.5 58 68.5 49 Z"], "shade"),
+  shp("P", ["M21.5 45.5 C20.5 53 23 61 27 66.5 C22.8 61.5 20 53.5 20.3 46.5 Z"], "shade"),
+  shp("P", ["M78.5 45.5 C79.5 53 77 61 73 66.5 C77.2 61.5 80 53.5 79.7 46.5 Z"], "shade"),
+  shp("E", [50, 65, 10, 5.5], "tint"),
+  shp("E", [24, 58, 6.5, 4], "tint"), shp("E", [76, 58, 6.5, 4], "tint"),
+  shp("E", [12, 34, 5, 3.2], "accent"), shp("E", [88, 34, 5, 3.2], "accent"),
+  shp("C", [43, 58, 2.8], "ink"), shp("C", [57, 58, 2.8], "ink")
+], { face:{ x:50, y:56 }, kw:["croissant", "pastry", "french pastry"], lockMain: true });
+defEl("matcha", "Matcha Cup", "food", { main:"#fdf6ec", accent:"#8fae5d", leaf:"#6aa84f" }, [
+  shp("P", [ellPath(80, 60, 11, 13) + " " + ellPath(80, 60, 5.5, 7.5)], "main"),
+  shp("P", ["M24 38 L76 38 L71 84 Q70 89 64 89 L36 89 Q30 89 29 84 Z"], "main"),
+  shp("E", [50, 38, 26, 7], "leaf"),
+  shp("C", [42, 36, 5], "white"), shp("C", [54, 35, 6], "white"), shp("C", [63, 37, 4], "white"),
+  shp("C", [42, 62, 2.8], "ink"), shp("C", [58, 62, 2.8], "ink")
+], { face:{ x:50, y:60 }, kw:["matcha cup", "matcha", "green tea", "matcha latte", "matcha tea"] });
+defEl("cinnamonroll", "Cinnamon Roll", "food", { main:"#d99a55", accent:"#f6e3c2" }, [
+  shp("C", [50, 54, 34], "main"),
+  shp("C", [50, 54, 26], "accent"),
+  shp("C", [50, 54, 18], "main"),
+  shp("C", [50, 54, 11], "accent"),
+  shp("C", [50, 54, 5], "shade"),
+  shp("P", ["M24 40 Q32 32 40 40 Q48 48 56 40 Q64 32 72 40 L72 46 Q64 39 56 46 Q48 53 40 46 Q32 39 24 46 Z"], "white"),
+  shp("C", [41, 62, 2.8], "ink"), shp("C", [59, 62, 2.8], "ink")
+], { face:{ x:50, y:60 }, kw:["cinnamon roll", "cinnamon bun", "cinnamon", "swirl bun"] });
+defEl("coffeebean", "Coffee Bean", "food", { main:"#8a5a33", accent:"#6f4525" }, [
+  shp("E", [50, 52, 27, 35], "main"),
+  shp("P", ["M47 21 Q60 40 47 53 Q36 68 47 85 L53 85 Q42 68 53 53 Q64 40 53 21 Z"], "shade"),
+  shp("E", [36, 36, 5, 9], "tint"),
+  shp("C", [39, 62, 2.8], "ink"), shp("C", [61, 62, 2.8], "ink")
+], { face:{ x:50, y:64 }, kw:["coffee bean", "coffee beans", "bean"] });
+defEl("pretzel", "Pretzel", "food", { main:"#c47f35", accent:"#a5662a" }, [
+  shp("P", [circPath(50, 46, 30) + " " + circPath(50, 46, 18)], "main"),
+  shp("R", [44, 32, 12, 46, 6], "main"), shp("R", [44, 32, 12, 46, 6], "main"),
+  shp("C", [36, 30, 2.6], "white"), shp("C", [58, 24, 2.6], "white"), shp("C", [64, 44, 2.6], "white"), shp("C", [34, 52, 2.4], "white"),
+  shp("C", [41, 70, 2.8], "ink"), shp("C", [59, 70, 2.8], "ink")
+], { face:{ x:50, y:68 }, kw:["pretzel"] });
+defEl("baguette", "Baguette", "food", { main:"#e0a458", accent:"#c47f35" }, [
+  shp("E", [50, 52, 44, 15], "main"),
+  shp("E", [33, 45, 7, 3], "tint"), shp("E", [50, 52, 7, 3], "tint"), shp("E", [67, 59, 7, 3], "tint"),
+  shp("C", [43, 56, 2.8], "ink"), shp("C", [57, 50, 2.8], "ink")
+], { face:{ x:50, y:52 }, kw:["baguette", "bread loaf", "french bread", "loaf"] });
+defEl("milkcarton", "Milk Carton", "food", { main:"#fdf6ec", accent:"#ff7fab" }, [
+  shp("P", ["M32 36 L50 16 L68 36 Z"], "main"),
+  shp("R", [48.8, 17, 2.4, 18, 1], "shade"),
+  shp("R", [30, 12, 40, 6, 3], "shade"),
+  shp("R", [32, 36, 36, 54, 3], "main"),
+  shp("R", [32, 56, 36, 16, 0], "accent"),
+  shp("C", [50, 64, 5], "white"),
+  shp("C", [43, 46, 2.8], "ink"), shp("C", [57, 46, 2.8], "ink")
+], { face:{ x:50, y:44 }, kw:["milk carton", "milk", "carton", "milk box"] });
+defEl("teapot", "Teapot", "food", { main:"#ffb3c1", accent:"#f28bab" }, [
+  shp("P", [ellPath(83, 56, 10, 14) + " " + ellPath(83, 56, 5, 8.5)], "main"),
+  shp("P", ["M22 50 Q8 44 10 32 Q20 34 26 42 Z"], "main"),
+  shp("E", [50, 58, 30, 24], "main"),
+  shp("E", [50, 36, 12, 6], "main"), shp("C", [50, 29, 4], "accent"),
+  shp("E", [50, 76, 24, 6], "shade"),
+  shp("C", [42, 56, 2.8], "ink"), shp("C", [58, 56, 2.8], "ink")
+], { face:{ x:50, y:54 }, kw:["teapot", "tea pot", "kettle", "tea"] });
+/* --- sea --- */
+defEl("octopus", "Octopus", "sea", { main:"#b088d8", accent:"#8f6fc0" }, [
+  shp("C", [28, 68, 8], "main"), shp("C", [43, 72, 8], "main"), shp("C", [58, 72, 8], "main"), shp("C", [72, 68, 8], "main"),
+  shp("E", [50, 44, 30, 26], "main"),
+  shp("C", [43, 72, 3], "tint"), shp("C", [58, 72, 3], "tint"),
+  shp("C", [36, 32, 4], "tint"), shp("C", [62, 28, 3], "tint"),
+  shp("C", [40, 46, 3.2], "ink"), shp("C", [60, 46, 3.2], "ink")
+], { face:{ x:50, y:48 }, kw:["octopus"] });
+defEl("whale", "Whale", "sea", { main:"#56b8e8", accent:"#7cc4ea" }, [
+  shp("P", ["M38 22 Q35 12 38 6 Q42 12 41 20 Z"], "accent"), shp("P", ["M50 19 Q48 8 52 3 Q56 9 54 19 Z"], "accent"), shp("P", ["M62 22 Q61 12 65 7 Q68 13 65 21 Z"], "accent"),
+  shp("P", ["M70 46 L92 30 Q97 46 90 60 L71 60 Z"], "main"),
+  shp("E", [44, 54, 30, 20], "main"),
+  shp("P", ["M22 62 Q44 76 66 62 Q64 71 44 72 Q24 71 22 62 Z"], "white"),
+  shp("P", ["M48 60 Q57 66 48 71 Q41 66 48 60 Z"], "shade"),
+  shp("C", [33, 50, 3.2], "ink")
+], { face:{ x:40, y:52 }, kw:["whale"] });
+defEl("turtle", "Sea Turtle", "sea", { main:"#3fa34d", accent:"#8a5a33" }, [
+  shp("E", [24, 42, 9, 6], "tint"), shp("E", [24, 72, 9, 6], "tint"), shp("E", [74, 74, 8, 5], "tint"),
+  shp("C", [85, 45, 10], "tint"), shp("C", [88, 42, 2.4], "ink"),
+  shp("E", [50, 56, 32, 24], "main"),
+  shp("E", [50, 56, 23, 16.5], "tint"),
+  shp("C", [50, 49, 6], "accent"), shp("C", [36, 61, 5], "accent"), shp("C", [64, 61, 5], "accent"), shp("C", [50, 67, 5], "accent")
+], { kw:["turtle", "sea turtle"] });
+defEl("seahorse", "Seahorse", "sea", { main:"#ff9e5e", accent:"#f4842b" }, [
+  shp("P", [circPath(44, 82, 10) + " " + circPath(44, 82, 4.5)], "main"),
+  shp("P", ["M42 40 Q29 48 40 61 Q49 50 42 40 Z"], "accent"),
+  shp("E", [56, 52, 16, 24], "main"),
+  shp("E", [52, 54, 10, 18], "tint"),
+  shp("C", [62, 24, 11], "main"), shp("R", [70, 21, 14, 7, 3], "main"),
+  shp("C", [56, 12, 3], "accent"), shp("C", [64, 10, 3.5], "accent"), shp("C", [71, 14, 3], "accent"),
+  shp("C", [64, 22, 2.6], "ink"), shp("E", [57, 30, 3, 2.2], "blush")
+], { kw:["seahorse", "sea horse"] });
+defEl("crab", "Crab", "sea", { main:"#e63946", accent:"#f4842b" }, [
+  shp("P", [circPath(16, 40, 11) + " " + circPath(11, 32, 6)], "main"),
+  shp("P", [circPath(84, 40, 11) + " " + circPath(89, 32, 6)], "main"),
+  shp("P", ["M24 68 L10 76 L12 80 L26 73 Z"], "shade"), shp("P", ["M28 74 L16 84 L19 87 L30 79 Z"], "shade"),
+  shp("P", ["M76 68 L90 76 L88 80 L74 73 Z"], "shade"), shp("P", ["M72 74 L84 84 L81 87 L70 79 Z"], "shade"),
+  shp("R", [40, 32, 5, 14, 2], "main"), shp("R", [56, 32, 5, 14, 2], "main"),
+  shp("C", [42, 30, 6], "white"), shp("C", [58, 30, 6], "white"),
+  shp("C", [42, 30, 3], "ink"), shp("C", [58, 30, 3], "ink"),
+  shp("E", [50, 58, 30, 19], "main")
+], { face:{ x:50, y:56 }, kw:["crab"] });
+defEl("starfish", "Starfish", "sea", { main:"#f4842b", accent:"#e08b3e" }, [
+  shp("P", [starPath(50, 54, 36, 19)], "main"),
+  shp("C", [50, 44, 3], "tint"), shp("C", [38, 58, 2.6], "tint"), shp("C", [62, 58, 2.6], "tint"), shp("C", [50, 66, 2.6], "tint"), shp("C", [44, 36, 2.2], "tint"),
+  shp("C", [43, 50, 2.8], "ink"), shp("C", [57, 50, 2.8], "ink")
+], { face:{ x:50, y:52 }, kw:["starfish", "sea star"] });
+defEl("jellyfish", "Jellyfish", "sea", { main:"#e8a2d8", accent:"#c77fb8" }, [
+  shp("P", ["M34 58 Q30 70 34 84 L39 84 Q35 70 39 58 Z"], "accent"),
+  shp("P", ["M47 60 Q44 74 48 88 L53 88 Q49 74 53 60 Z"], "accent"),
+  shp("P", ["M60 58 Q56 70 61 84 L66 84 Q62 70 66 58 Z"], "accent"),
+  shp("P", ["M22 52 Q22 24 50 24 Q78 24 78 52 Q78 58 70 56 Q64 62 57 56 Q50 62 43 56 Q36 62 30 56 Q22 58 22 52 Z"], "main"),
+  shp("E", [50, 40, 17, 11], "tint"),
+  shp("C", [42, 44, 3], "ink"), shp("C", [58, 44, 3], "ink")
+], { face:{ x:50, y:44 }, kw:["jellyfish", "jelly fish"] });
+defEl("seashell", "Seashell", "sea", { main:"#ffb38a", accent:"#f28bab" }, [
+  shp("C", [36, 28, 7], "main"), shp("C", [50, 24, 8], "main"), shp("C", [64, 28, 7], "main"),
+  shp("P", ["M50 88 L26 44 Q24 26 50 24 Q76 26 74 44 Z"], "main"),
+  shp("P", ["M50 86 L38 30 L42.5 29 L50.5 82 Z"], "shade"), shp("P", ["M50 86 L62 30 L57.5 29 L49.5 82 Z"], "shade"),
+  shp("E", [50, 88, 9, 5], "accent"),
+  shp("C", [43, 58, 2.6], "ink"), shp("C", [57, 58, 2.6], "ink")
+], { face:{ x:50, y:56 }, kw:["seashell", "sea shell", "shell", "clam"] });
 /* --- nature --- */
 defEl("cactus", "Cactus", "nature", { main:"#3fa34d", accent:"#e2725b" }, [
   shp("R", [26, 25, 11, 24, 5.5], "main"), shp("R", [31, 42, 13, 10, 5], "main"),
@@ -522,7 +677,7 @@ defEl("music", "Music Note", "icons", { main:"#7d53b8", accent:"#b8a9e8" }, [
   shp("P", ["M45 28 L79 21 L79 32 L45 39 Z"], "main"),
   shp("R", [42, 28, 4.5, 44, 2], "main"), shp("R", [75.5, 21, 4.5, 40, 2], "main"),
   shp("E", [36, 74, 9.5, 7], "main"), shp("E", [69, 67, 9.5, 7], "main")
-], { kw:["music note", "note", "song"] });
+], { kw:["music note", "note", "song", "music"] });
 defEl("balloon", "Balloon", "icons", { main:"#e63946", accent:"#f4842b" }, [
   shp("E", [50, 37, 24, 28], "main"), shp("E", [40, 27, 6.5, 10], "white"),
   shp("P", ["M46 66 L54 66 L50 74 Z"], "shade"),
@@ -614,9 +769,30 @@ defEl("loveface", "Love Face", "faces", { main:"#ffd93b", accent:"#ef476f" }, [
   const rb = EL.rainbow.shapes; rb[0].fr = "evenodd"; rb[1].fr = "evenodd"; rb[2].fr = "evenodd";
   const mn = EL.moon.shapes; mn[0].fr = "evenodd";
 })();
+/* post-pass 2: rotations + even-odd holes for the bakery / sea additions */
+(function(){
+  EL.matcha.shapes[0].fr = "evenodd";
+  EL.teapot.shapes[0].fr = "evenodd";
+  EL.crab.shapes[0].fr = "evenodd"; EL.crab.shapes[1].fr = "evenodd";
+  EL.seahorse.shapes[0].fr = "evenodd";
+  EL.pretzel.shapes[0].fr = "evenodd";
+  EL.pretzel.shapes[1].tr = "rotate(32 50 55)"; EL.pretzel.shapes[2].tr = "rotate(-32 50 55)";
+  EL.croissant.shapes[6].tr = "rotate(-28 24 58)"; EL.croissant.shapes[7].tr = "rotate(28 76 58)";
+  EL.croissant.shapes[8].tr = "rotate(-32 12 34)"; EL.croissant.shapes[9].tr = "rotate(32 88 34)";
+  const bg = EL.baguette.shapes;
+  bg[0].tr = "rotate(-24 50 52)"; bg[1].tr = "rotate(-24 33 45)"; bg[2].tr = "rotate(-24 50 52)"; bg[3].tr = "rotate(-24 67 59)";
+  const il = EL.icedlatte.shapes;
+  il[0].tr = "rotate(14 62 20)"; il[3].tr = "rotate(18 42 46)"; il[4].tr = "rotate(-14 57 51)";
+  const tf = EL.turtle.shapes;
+  tf[0].tr = "rotate(-30 24 42)"; tf[1].tr = "rotate(30 24 72)"; tf[2].tr = "rotate(-20 74 74)";
+})();
 const CATEGORIES = {
   animals: ["cat", "dog", "bunny", "panda", "bear", "frog", "owl", "fox", "penguin", "chick"],
-  food: ["boba", "coffee", "donut", "cupcake", "pizza", "avocado", "strawberry", "icecream", "watermelon", "cookie"],
+  food: ["boba", "coffee", "donut", "cupcake", "pizza", "avocado", "strawberry", "icecream", "watermelon", "cookie", "icedlatte", "croissant", "matcha", "cinnamonroll", "coffeebean", "pretzel", "baguette", "milkcarton", "teapot"],
+  bakery: ["icedlatte", "croissant", "donut", "matcha", "cinnamonroll", "coffeebean", "coffee", "boba", "cupcake", "pretzel", "baguette", "milkcarton", "teapot", "cookie"],
+  cafe: ["coffee", "boba", "icedlatte", "matcha", "teapot", "croissant", "cupcake", "donut", "cookie", "milkcarton"],
+  sea: ["octopus", "whale", "turtle", "seahorse", "crab", "starfish", "jellyfish", "seashell"],
+  ocean: ["octopus", "whale", "turtle", "seahorse", "crab", "starfish", "jellyfish", "seashell"],
   nature: ["cactus", "leaf", "flower", "mushroom", "rainbow", "cloud", "sun", "moon", "tree", "snowflake"],
   icons: ["heart", "star", "arrow", "book", "pencil", "music", "balloon", "gift", "crown", "lightning"],
   holiday: ["pumpkin", "ghost", "xmastree", "snowman", "egg", "bat"],
@@ -731,10 +907,91 @@ async function outlineWord(st){
   st.lw = Math.max(10, bb.x2 - bb.x1); st.lh = Math.max(10, bb.y2 - bb.y1);
   return st;
 }
+/* outline arbitrary text (set names, labels) with the set font — always
+   paths, never live text, exactly like word stickers */
+async function outlineTextRaw(text, fontId, weight){
+  const font = await loadFont(fontId, weight);
+  const size = 100;
+  const p = font.getPath(String(text || ""), 0, 0, size);
+  const bb = p.getBoundingBox();
+  const p2 = font.getPath(String(text || ""), -bb.x1, -bb.y1, size);
+  return { d: p2.toPathData(2), w: Math.max(1, bb.x2 - bb.x1), h: Math.max(1, bb.y2 - bb.y1) };
+}
+/* split a set name into balanced lines, VectorForge-panel style */
+function nameLines(name){
+  const words = String(name || "Sticker Set").trim().split(/\s+/).filter(Boolean);
+  if(words.length < 2) return [words.join(" ") || "Sticker Set"];
+  let best = null, bs = 1e18;
+  for(let s = 1; s < words.length; s++){
+    const L = [words.slice(0, s).join(" "), words.slice(s).join(" ")];
+    const sc = Math.max(L[0].length, L[1].length);
+    if(sc < bs){ bs = sc; best = L; }
+  }
+  if(words.length >= 3){
+    for(let a = 1; a < words.length - 1; a++) for(let b = a + 1; b < words.length; b++){
+      const L3 = [words.slice(0, a).join(" "), words.slice(a, b).join(" "), words.slice(b).join(" ")];
+      const sc3 = Math.max(L3[0].length, L3[1].length, L3[2].length);
+      if(sc3 < bs * 0.82){ bs = sc3; best = L3; }
+    }
+  }
+  return best || [words.join(" ")];
+}
+function deriveSetName(p){
+  if(p && p.setName) return p.setName;
+  if(p && p.catsHit && p.catsHit.length) return p.catsHit[0].charAt(0).toUpperCase() + p.catsHit[0].slice(1) + " Sticker Set";
+  if(p && p.subjects && p.subjects.length){
+    const names = p.subjects.slice(0, 2).map(id => EL[id].name);
+    return names.join(" & ") + " Sticker Set";
+  }
+  return "Sticker Set";
+}
+/* panel colour: the set's dominant sticker colour, deepened (VectorForge
+   elects the primary fill the same way; white bodies never win) */
+function panelColor(){
+  const counts = {};
+  for(const st of state.stickers){
+    if(st.kind !== "el") continue;
+    const m = st.colors.main;
+    if(m && m !== "#ffffff") counts[m] = (counts[m] || 0) + 1;
+  }
+  let best = null, bc = -1;
+  for(const k in counts) if(counts[k] > bc){ bc = counts[k]; best = k; }
+  return best ? shade(best, -48) : "#16324f";
+}
+/* hero rule (from VectorForge's icon sets): the largest sticker in the set
+   comes forward into the title panel as the main theme sticker */
+function heroSticker(){
+  let best = null, ba = -1;
+  for(const st of state.stickers){
+    if(st.hidden) continue;
+    const d = localDims(st);
+    const area = st.size * (st.size * d.h / d.w);
+    if(area > ba){ ba = area; best = st; }
+  }
+  return best;
+}
+async function refreshSetText(){
+  state._nameLines = []; state._labels = {}; state._countLine = null;
+  try{
+    if(state.layout === "titlepanel"){
+      const lines = nameLines(state.setName || "Sticker Set");
+      for(const ln of lines) state._nameLines.push(await outlineTextRaw(ln.toUpperCase(), state.setFont, 800));
+      const n = state.stickers.filter(s => !s.hidden).length;
+      state._countLine = await outlineTextRaw(n + (n === 1 ? " STICKER" : " STICKERS"), state.setFont, 800);
+    } else if(state.layout === "labelled"){
+      const map = {};
+      for(const st of state.stickers){
+        const t = stickerLabel(st);
+        if(!map[t]) map[t] = await outlineTextRaw(t, state.setFont, 600);
+      }
+      state._labels = map;
+    }
+  }catch(e){ /* font unreachable: panel/labels render without text rather than with a substituted font */ }
+}
 
 /* ================= state ================= */
 let _uid = 1;
-const state = { stickers: [], layout:"grid", style:"cute", borderW:14, borderColor:"#ffffff", sel:null, prompt:"" };
+const state = { stickers: [], layout:"grid", style:"cute", borderW:14, borderColor:"#ffffff", sel:null, prompt:"", setName:"", setFont:"anton", _nameLines:[], _labels:{}, _countLine:null };
 function defaultColors(elId){
   const d = EL[elId].colors, c = { main:d.main, accent:d.accent, ink:d.ink, white:d.white, blush:d.blush, pop:d.pop, leaf:d.leaf };
   c.tint = shade(c.main, 48); c.shade = shade(c.main, -22);
@@ -768,7 +1025,7 @@ function stickerShapes(st){
 }
 /* history */
 const hist = { stack: [], idx: -1 };
-function snapshot(){ return JSON.stringify({ stickers: state.stickers, layout: state.layout, style: state.style, borderW: state.borderW, borderColor: state.borderColor, sel: state.sel }); }
+function snapshot(){ return JSON.stringify({ stickers: state.stickers, layout: state.layout, style: state.style, borderW: state.borderW, borderColor: state.borderColor, sel: state.sel, setName: state.setName, setFont: state.setFont }); }
 function pushHist(){
   hist.stack = hist.stack.slice(0, hist.idx + 1);
   hist.stack.push(snapshot());
@@ -779,7 +1036,9 @@ function applySnap(json){
   const s = JSON.parse(json);
   state.stickers = s.stickers; state.layout = s.layout; state.style = s.style;
   state.borderW = s.borderW; state.borderColor = s.borderColor; state.sel = s.sel;
-  syncSheetControls(); refresh();
+  if(s.setName != null) state.setName = s.setName;
+  if(s.setFont) state.setFont = s.setFont;
+  syncSheetControls(); refreshSetText().then(() => refresh()); refresh();
 }
 function undo(){ if(hist.idx > 0){ hist.idx--; applySnap(hist.stack[hist.idx]); } }
 function redo(){ if(hist.idx < hist.stack.length - 1){ hist.idx++; applySnap(hist.stack[hist.idx]); } }
@@ -812,6 +1071,31 @@ function doLayout(){
       st._placed = true;
     });
     vis.forEach(st => delete st._placed);
+    return;
+  }
+  if(state.layout === "titlepanel"){
+    /* left title panel (350 wide) + grid on the right, VectorForge set model */
+    const gx = 350, gw = 1000 - gx;
+    const cols = clamp(Math.round(Math.sqrt(n * gw / 1000)), 1, n), rows = Math.ceil(n / cols);
+    const cw = gw / cols, ch = 1000 / rows;
+    vis.forEach((st, i) => {
+      const cx = gx + (i % cols) * cw + cw / 2, cy = Math.floor(i / cols) * ch + ch / 2;
+      st.x = R2(cx); st.y = R2(cy);
+      st.size = Math.round(Math.min(cw, ch) * (st.kind === "word" ? 0.86 : 0.8));
+      st.rot = 0;
+    });
+    return;
+  }
+  if(state.layout === "labelled"){
+    /* grid with a label band under every sticker */
+    const cols = Math.ceil(Math.sqrt(n)), rows = Math.ceil(n / cols);
+    const cw = 1000 / cols, ch = 1000 / rows;
+    vis.forEach((st, i) => {
+      const cx = (i % cols) * cw + cw / 2, cy = Math.floor(i / cols) * ch + ch * 0.42;
+      st.x = R2(cx); st.y = R2(cy);
+      st.size = Math.round(Math.min(cw, ch * 0.76) * (st.kind === "word" ? 0.86 : 0.8));
+      st.rot = 0;
+    });
     return;
   }
   /* grid */
@@ -854,12 +1138,26 @@ function stickerInnerSVG(st, forExport){
 function stickerGroupSVG(st, forExport){
   const dims = localDims(st);
   const h = st.size * dims.h / dims.w;
-  const inner = `<g transform="translate(${R2(-dims.w / 2)} ${R2(-dims.h / 2)}) scale(${R2(st.size / dims.w)})">${stickerInnerSVG(st, forExport)}</g>`;
+  /* centre the element box on (st.x, st.y): the offset must be scaled too —
+     translate(-w/2) scale(s) would shift the artwork by 50*(s-1) */
+  const inner = `<g transform="translate(${R2(-st.size / 2)} ${R2(-h / 2)}) scale(${R2(st.size / dims.w)})">${stickerInnerSVG(st, forExport)}</g>`;
   let g = `<g transform="translate(${R2(st.x)} ${R2(st.y)}) rotate(${R2(st.rot)})" opacity="${st.opacity}"`;
+  if(forExport){
+    g += ` id="sticker-${st._eid || slugOf(stickerLabel(st))}"`;
+  }
   if(!forExport){
     g += ` class="stk" data-id="${st.id}" style="cursor:${st.locked ? "default" : "grab"};filter:drop-shadow(3px 5px 4px rgba(20,26,36,.28))"`;
   }
   g += `>${inner}`;
+  if(state.layout === "labelled"){
+    const lt = state._labels && state._labels[stickerLabel(st)];
+    if(lt){
+      const k = Math.min((st.size * 1.12) / lt.w, 34 / lt.h);
+      const lw2 = lt.w * k, lh2 = lt.h * k;
+      const ly = h / 2 + effBorderW(st) + 10;
+      g += `<g${forExport ? ` id="label-${st._eid || slugOf(stickerLabel(st))}"` : ""} transform="translate(${R2(-lw2 / 2)} ${R2(ly)}) scale(${R2(k)})"><path d="${lt.d}" fill="#3a3f4a"/></g>`;
+    }
+  }
   if(!forExport && state.sel === st.id){
     const bw = effBorderW(st);
     g += `<rect x="${R2(-st.size / 2 - bw - 6)}" y="${R2(-h / 2 - bw - 6)}" width="${R2(st.size + 2 * bw + 12)}" height="${R2(h + 2 * bw + 12)}" fill="none" stroke="#db2777" stroke-width="2.5" stroke-dasharray="7 5" rx="10"/>`;
@@ -867,17 +1165,56 @@ function stickerGroupSVG(st, forExport){
   }
   return g + "</g>";
 }
+/* title-panel set decor: panel, hero sticker (the set's largest, brought
+   forward like VectorForge's hero rule), set name + count as outlined
+   paths. Rendered identically on stage and in every export. */
+function setDecorSVG(forExport){
+  if(state.layout !== "titlepanel") return "";
+  const PW = 350, panel = panelColor();
+  let s = `<g id="title-panel">`;
+  s += `<rect x="0" y="0" width="${PW}" height="1000" fill="${panel}"/>`;
+  const hero = heroSticker();
+  if(hero){
+    const d = localDims(hero);
+    let hs = 248;
+    if(hs * d.h / d.w > 300) hs = Math.round(300 * d.w / d.h);
+    const clone = Object.assign({}, hero, { x: PW / 2, y: 252, size: hs, rot: 0, opacity: 1, hidden: false, _eid: "hero-" + slugOf(stickerLabel(hero)) });
+    s += stickerGroupSVG(clone, forExport);
+  }
+  s += `<rect x="${PW / 2 - 72}" y="472" width="144" height="5" fill="${shade(panel, 45)}"/>`;
+  let y = 540;
+  for(const ln of (state._nameLines || [])){
+    const k = Math.min((PW * 0.82) / ln.w, 62 / ln.h);
+    const w = ln.w * k;
+    s += `<g transform="translate(${R2(PW / 2 - w / 2)} ${R2(y)}) scale(${R2(k)})"><path d="${ln.d}" fill="#ffffff"/></g>`;
+    y += ln.h * k + 18;
+  }
+  if(state._countLine){
+    const cl = state._countLine;
+    const k = Math.min((PW * 0.44) / cl.w, 30 / cl.h);
+    s += `<g transform="translate(${R2(PW / 2 - cl.w * k / 2)} ${R2(Math.min(y + 26, 936))}) scale(${R2(k)})"><path d="${cl.d}" fill="${shade(panel, 62)}"/></g>`;
+  }
+  return s + "</g>";
+}
 function buildSVGString(){
   const meta = buildMeta();
   let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="5000" height="5000">`;
   s += `<title>${escXML(meta.title)}</title><desc>${escXML(meta.description)}</desc>`;
-  for(const st of state.stickers) if(!st.hidden) s += stickerGroupSVG(st, true);
+  s += setDecorSVG(true);
+  const seen = {};
+  for(const st of state.stickers){
+    if(st.hidden) continue;
+    let eid = slugOf(stickerLabel(st));
+    if(seen[eid]) eid = eid + "-" + (++seen[eid]); else seen[eid] = 1;
+    st._eid = eid;
+    s += stickerGroupSVG(st, true);
+  }
   return s + "</svg>";
 }
 function escXML(t){ return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
 function refresh(){
   const svg = $("stageSvg");
-  svg.innerHTML = state.stickers.filter(st => !st.hidden).map(st => stickerGroupSVG(st, false)).join("");
+  svg.innerHTML = setDecorSVG(false) + state.stickers.filter(st => !st.hidden).map(st => stickerGroupSVG(st, false)).join("");
   renderLayers(); renderDetails(); renderMeta();
   $("stageTitle").textContent = state.stickers.length ? `Sticker sheet · ${state.stickers.length} sticker${state.stickers.length === 1 ? "" : "s"}` : "Sticker sheet";
   bindStageEvents();
@@ -890,7 +1227,21 @@ for(const [id, def] of Object.entries(EL)){
 }
 ALIASES.sort((a, b) => b[0].length - a[0].length);
 const CAT_WORDS = Object.keys(CATEGORIES);
-const STOPWORDS = new Set(["a","an","the","of","and","with","make","me","please","sticker","stickers","sheet","single","cute","kawaii","flat","outline","duotone","thick","thin","no","border","background","style","design","set","pack","grid","scattered","on","in","for","color","colour","colors","colours","word","text","by","from","my","some","one","die","cut","white","it","its","very","really","just","printable","digital"]);
+const STOPWORDS = new Set(["a","an","the","of","and","with","make","me","please","sticker","stickers","sheet","single","cute","kawaii","flat","outline","duotone","thick","thin","no","border","background","style","design","set","pack","grid","scattered","on","in","for","color","colour","colors","colours","word","text","by","from","my","some","one","die","cut","white","it","its","very","really","just","printable","digital",
+"cozy","cosy","warm","pastel","aesthetic","vintage","retro","bright","soft","bold","title","panel","labelled","labeled","labels","label","funny","sweet","yummy","delicious","tasty","fresh","happy","fun","under","assorted","various","mixed","mix","collection","featuring","including","inspired","theme","themed","vibe","vibes","transparent","laptop","planner","journal","scrapbook","notebook","bottle","phone","case","decor","decorative","decoration","kids","children","school","all","each","every","per","page","pages",
+"two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen","twenty"]);
+const NUMWORDS = { one:1, two:2, three:3, four:4, five:5, six:6, seven:7, eight:8, nine:9, ten:10, eleven:11, twelve:12, thirteen:13, fourteen:14, fifteen:15, sixteen:16, seventeen:17, eighteen:18, nineteen:19, twenty:20 };
+function mixHex(a, b, t){
+  const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16);
+  const r = Math.round(((pa >> 16) & 255) * (1 - t) + ((pb >> 16) & 255) * t);
+  const g = Math.round(((pa >> 8) & 255) * (1 - t) + ((pb >> 8) & 255) * t);
+  const bl = Math.round((pa & 255) * (1 - t) + (pb & 255) * t);
+  return "#" + [r, g, bl].map(v => clamp(v, 0, 255).toString(16).padStart(2, "0")).join("");
+}
+const PASTEL_PALETTE = ["#ffb3c9", "#a8e6cf", "#fdf3d8", "#cdb4f0"];
+const WARM_PASTEL_PALETTE = ["#ffcf9f", "#ffb38a", "#ffe8c9", "#f6a97c"];
+const WARM_PALETTE = ["#ffb38a", "#f2b234", "#ff7f6b", "#e2725b"];
+const VINTAGE_PALETTE = ["#b08968", "#7f5539", "#a3b18a", "#ddb892"];
 function findSubjects(work){
   const hits = [];
   for(const [phrase, id] of ALIASES){
@@ -898,54 +1249,89 @@ function findSubjects(work){
     let m;
     while((m = re.exec(work)) !== null){
       if(!hits.some(h => h.id === id)) hits.push({ id, at: m.index });
-      work = work.replace(re, "$1 $2");
+      /* blank the phrase with spaces, LENGTH-PRESERVING, so every hit's
+         index stays in the original string's coordinates and the subject
+         order is the prompt's own order */
+      work = work.replace(re, (mm, p1, p2) => p1 + " ".repeat(Math.max(0, mm.length - p1.length - p2.length)) + p2);
       re.lastIndex = 0;
     }
   }
   hits.sort((a, b) => a.at - b.at);
-  return { found: hits.map(h => h.id), work };
+  return { found: hits.map(h => h.id), hits, work };
 }
 function parsePrompt(raw){
   const chips = [];
   let work = " " + String(raw || "").toLowerCase().replace(/\s+/g, " ") + " ";
+  /* a quoted name for the SET (not a word sticker): explicit set name /
+     titled / called, or a bare quote in a prompt that talks about a set */
+  let setName = null;
+  const rawStr = String(raw || "");
+  const snM = rawStr.match(/(?:set name|titled|called)\s*:?\s*"([^"]+)"/i);
+  if(snM) setName = snM[1].trim();
+  else if(/"[^"]+"/.test(rawStr) && !/text\s*:/i.test(rawStr) && /\b(set|title panel|labelled|labeled)\b/i.test(rawStr)) setName = rawStr.match(/"([^"]+)"/)[1].trim();
+  if(setName){ work = work.replace(/"[^"]*"/g, " ").replace(/\s+/g, " "); chips.push("set name: " + setName); }
   let wordText = null;
-  const qm = String(raw || "").match(/text:\s*"([^"]+)"/i) || String(raw || "").match(/"([^"]+)"/);
-  if(qm){ wordText = qm[1].trim(); work = work.replace(/"[^"]*"/g, " "); work = work.replace(/text:/g, " "); chips.push("word: \u201C" + wordText + "\u201D"); }
+  const qm = !setName && (String(raw || "").match(/text:\s*"([^"]+)"/i) || String(raw || "").match(/"([^"]+)"/));
+  if(qm){ wordText = qm[1].trim(); work = work.replace(/"[^"]*"/g, " ").replace(/\s+/g, " "); work = work.replace(/text:/g, " "); chips.push("word: \u201C" + wordText + "\u201D"); }
   /* hex colours, in order of appearance */
   const colors = [];
   work = work.replace(/#[0-9a-f]{6}\b/g, m => { colors.push(m); chips.push("colour " + m); return " "; });
-  /* border */
+  /* border width first (thick / thin may sit words away from "border",
+     e.g. "thick white die-cut border") */
   let borderW = null, borderColor = null;
   if(/\bno border\b/.test(work)){ borderW = 0; chips.push("no border"); }
-  else if(/\bthick border\b/.test(work)){ borderW = 20; chips.push("thick border"); }
-  else if(/\bthin border\b/.test(work)){ borderW = 7; chips.push("thin border"); }
+  else if(/\bthick\b/.test(work) && /\bborder\b/.test(work)){ borderW = 20; chips.push("thick border"); }
+  else if(/\bthin\b/.test(work) && /\bborder\b/.test(work)){ borderW = 7; chips.push("thin border"); }
   /* a colour named next to the word "border" belongs to the border, not the art */
   const sortedNames0 = Object.keys(COLOR_WORDS).sort((a, b) => b.length - a.length);
-  const bPre = work.match(/\b([a-z]+(?: [a-z]+)?) border\b/) || work.match(/\bborder (?:colour |color )?([a-z]+(?: [a-z]+)?)\b/);
+  const bPre = work.match(/\b([a-z]+(?:[ -][a-z]+){0,2}) border\b/) || work.match(/\bborder (?:colour |color )?([a-z]+(?:[ -][a-z]+){0,2})\b/);
   if(bPre){
     const phrase = bPre[1].trim();
     for(const nm of sortedNames0){
-      if(phrase === nm || phrase.endsWith(" " + nm) || phrase.startsWith(nm + " ")){
+      if(new RegExp("(^|[ -])" + nm.replace(/ /g, "[ -]") + "([ -]|$)").test(phrase)){
         borderColor = COLOR_WORDS[nm]; chips.push("border colour: " + nm);
         work = work.replace(bPre[0], " ");
         break;
       }
     }
   }
-  /* layout + count */
-  let layout = null, count = null;
+  /* layout (set model) + count */
+  let layout = null, count = null, countAt = -1;
   if(/\bscattered\b/.test(work)){ layout = "scattered"; chips.push("layout: scattered"); }
+  if(/\btitle panel\b/.test(work) || /\bpanel set\b/.test(work)){ layout = "titlepanel"; chips.push("set model: title panel"); }
+  if(/\blabelled\b/.test(work) || /\blabeled\b/.test(work) || /\bwith labels\b/.test(work) || /\blabels under\b/.test(work)){ layout = "labelled"; chips.push("set model: labelled"); }
   if(/\bgrid\b/.test(work)){ layout = "grid"; chips.push("layout: grid"); }
-  const cm = work.match(/\bsheet of (\d+)\b/) || work.match(/\b(\d+)\s*(stickers|pcs|pieces)\b/);
-  if(cm){ count = clamp(parseInt(cm[1], 10), 1, 60); chips.push("count: " + count); }
+  const cm = work.match(/\b(?:sheet|set|pack) of (\d+)\b/) || work.match(/\b(\d+)\s*(stickers|pcs|pieces)\b/);
+  if(cm){ count = clamp(parseInt(cm[1], 10), 1, 60); countAt = cm.index; chips.push("count: " + count); }
+  else {
+    const nw = work.match(/\b(?:sheet|set|pack) of (one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty)\b/) || work.match(/\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve) stickers\b/);
+    if(nw){ count = NUMWORDS[nw[1]]; countAt = nw.index; chips.push("count: " + count); }
+  }
   if(/\bsingle\b/.test(work)){ layout = "single"; count = wordText && !cm ? 1 : count; chips.push("single sticker"); }
-  if(!layout && (count > 1 || /\bsheet\b/.test(work))){ layout = "grid"; chips.push("layout: grid"); }
+  /* subjects listed AFTER the count phrase are the set's contents; any
+     subject named before it ("coffee and bakery sheet of 6 …") is theme */
+  const tail = countAt >= 0 ? work.slice(countAt) : null;
   /* style */
   let style = null;
   if(/\bkawaii\b/.test(work) || /\bcute\b/.test(work)){ style = "cute"; chips.push("style: cute / kawaii"); }
   if(/\bduotone\b/.test(work)){ style = "duotone"; chips.push("style: duotone"); }
   if(/\boutline\b/.test(work)){ style = "outline"; chips.push("style: outline"); }
   if(/\bflat\b/.test(work)){ style = "flat"; chips.push("style: flat"); }
+  /* mood / palette words — understood, and they steer the palette below */
+  const mood = {
+    pastel: /\bpastel\b/.test(work), warm: /\bwarm\b/.test(work),
+    soft: /\bsoft\b/.test(work), bright: /\bbright\b/.test(work),
+    bold: /\bbold\b/.test(work), vintage: /\bvintage\b/.test(work) || /\bretro\b/.test(work),
+    cozy: /\bcozy\b/.test(work) || /\bcosy\b/.test(work), aesthetic: /\baesthetic\b/.test(work)
+  };
+  if(mood.pastel) chips.push("palette: pastel");
+  if(mood.warm) chips.push("mood: warm");
+  if(mood.soft) chips.push("mood: soft");
+  if(mood.bright) chips.push("mood: bright");
+  if(mood.bold) chips.push("mood: bold");
+  if(mood.vintage) chips.push("mood: vintage");
+  if(mood.cozy) chips.push("mood: cozy");
+  if(mood.aesthetic) chips.push("mood: aesthetic");
   /* categories */
   const catsHit = [];
   for(const cw of CAT_WORDS){
@@ -954,6 +1340,10 @@ function parsePrompt(raw){
   /* subjects */
   const sub = findSubjects(work); work = sub.work;
   let subjects = sub.found.slice();
+  if(tail){
+    const subTail = findSubjects(tail);
+    if(subTail.found.length) subjects = subTail.found.slice();
+  }
   for(const id of subjects) chips.push("subject: " + EL[id].name);
   if(!subjects.length && catsHit.length){
     subjects = CATEGORIES[catsHit[0]].slice();
@@ -969,10 +1359,31 @@ function parsePrompt(raw){
   }
   colorHits.sort((a, b) => a.at - b.at);
   for(const ch of colorHits){ if(!colors.includes(ch.hex)){ colors.push(ch.hex); chips.push("colour: " + ch.name); } }
+  /* mood words steer the palette: they transform named colours, or supply
+     a fitting palette when the prompt names none */
+  if(colors.length && mood.warm){ const t = colors.map(c => mixHex(c, "#ff8c42", 0.18)); colors.length = 0; colors.push(...t); }
+  if(colors.length){
+    let tf = null;
+    if(mood.vintage) tf = c => mixHex(c, "#7a6a53", 0.3);
+    else if(mood.pastel) tf = c => shade(c, 52);
+    else if(mood.soft) tf = c => shade(c, 22);
+    else if(mood.bold) tf = c => shade(c, -14);
+    else if(mood.bright) tf = c => shade(c, -6);
+    if(tf){ const t = colors.map(tf); colors.length = 0; colors.push(...t); }
+  } else {
+    if(mood.pastel && mood.warm) colors.push(...WARM_PASTEL_PALETTE);
+    else if(mood.pastel) colors.push(...PASTEL_PALETTE);
+    else if(mood.warm) colors.push(...WARM_PALETTE);
+    else if(mood.vintage) colors.push(...VINTAGE_PALETTE);
+    if(colors.length) chips.push("palette colours: " + colors.join(" "));
+  }
   if(/\bborder\b/.test(work) && borderW === null && !borderColor) chips.push("border: sheet default");
+  /* shortfall: named subjects fewer than the requested count. The sheet is
+     built from the named subjects ONLY — never repeat-filled (Jasim's rule). */
+  const shortfall = (count && subjects.length && count > subjects.length) ? count - subjects.length : 0;
   /* leftovers = honestly not understood */
   const leftovers = work.replace(/[^a-z\s]/g, " ").split(/\s+/).filter(w => w && !STOPWORDS.has(w) && !CAT_WORDS.includes(w));
-  return { subjects, wordText, style, layout, count, colors, borderW, borderColor, chips, unknown: [...new Set(leftovers)] };
+  return { subjects, wordText, style, layout, count, colors, borderW, borderColor, chips, unknown: [...new Set(leftovers)], catsHit, setName, shortfall, requested: count };
 }
 async function applyPromptText(raw, opts){
   opts = opts || {};
@@ -986,30 +1397,37 @@ async function applyPromptText(raw, opts){
     return { ok: false, parsed: p };
   }
   state.prompt = raw;
+  state._lastParse = p;
   if(p.style) state.style = p.style;
   if(p.layout) state.layout = p.layout;
+  if(state.layout === "single" && p.count > 1) state.layout = "grid";
   if(p.borderW !== null) state.borderW = p.borderW;
   if(p.borderColor) state.borderColor = p.borderColor;
+  if(p.setName) state.setName = p.setName;
+  else if(state.layout === "titlepanel") state.setName = deriveSetName(p);
   const cols = p.colors.slice();
   let onColor = null;
   if(p.wordText && cols.length >= 2 && /\bon\b/i.test(raw)){ onColor = cols[1]; }
   const count = p.count || (state.layout === "single" ? 1 : Math.max(p.subjects.length, 1));
   const list = [];
-  const total = p.subjects.length ? count : 0;
+  /* every named subject appears ONCE — a bigger requested count never
+     repeat-fills the sheet; the shortfall is stated in the status line */
+  const total = p.subjects.length ? Math.min(count, p.subjects.length) : 0;
   for(let i = 0; i < total; i++){
-    const subjIx = i % p.subjects.length;
-    const id = p.subjects[subjIx];
+    const id = p.subjects[i];
     const st = newSticker(id);
     if(cols.length){
       /* colours follow the subject, so every cat shares one palette colour
          and the next subject takes the next colour — no green pizzas.
          White-bodied subjects (snowman, panda, ghost, cloud) keep their
-         white: a red snowman stops reading as a snowman. */
+         white: a red snowman stops reading as a snowman. With a single
+         named colour the element's own accent survives, so a croissant
+         keeps its golden shading instead of going monochrome. */
       if(!EL[id].lockMain){
-        st.colors.main = cols[subjIx % cols.length];
+        st.colors.main = cols[i % cols.length];
         st.colors.tint = shade(st.colors.main, 48); st.colors.shade = shade(st.colors.main, -22);
       }
-      if(cols.length > 1) st.colors.accent = cols[(subjIx + 1) % cols.length];
+      if(cols.length > 1 && !EL[id].lockMain) st.colors.accent = cols[(i + 1) % cols.length];
     }
     list.push(st);
   }
@@ -1023,11 +1441,14 @@ async function applyPromptText(raw, opts){
   state.stickers = list;
   state.sel = list.length ? list[0].id : null;
   doLayout();
+  await refreshSetText();
   syncSheetControls();
   if(!opts.skipHist) pushHist();
   refresh();
   status.className = "prompt-status ok";
-  status.textContent = `Built ${list.length} sticker${list.length === 1 ? "" : "s"} from your prompt.` + (p.unknown.length ? " Some words were not understood (see red chips) — the rest was applied exactly." : "");
+  status.textContent = `Built ${list.length} sticker${list.length === 1 ? "" : "s"} from your prompt.` +
+    (p.shortfall ? ` You asked for ${p.requested} but named ${p.subjects.length} different subject${p.subjects.length === 1 ? "" : "s"}, so the sheet holds ${list.length} — no repeats. Name more subjects (or tap elements below) for a bigger sheet.` : "") +
+    (p.unknown.length ? " Some words were not understood (see red chips) — the rest was applied exactly." : "");
   return { ok: true, parsed: p };
 }
 /* ================= refine ================= */
@@ -1112,6 +1533,7 @@ function applyRefineByText(raw){
     return { ok: false, acts };
   }
   syncSheetControls(); pushHist(); refresh();
+  refreshSetText().then(() => refresh());
   status.className = "prompt-status ok";
   status.textContent = "Refined: " + done.join(" · ") + ". Everything else stayed exactly as it was.";
   return { ok: true, acts, done };
@@ -1153,6 +1575,7 @@ function layerAction(id, act){
   else if(act === "down" && ix > 0){ state.stickers.splice(ix, 1); state.stickers.splice(ix - 1, 0, st); }
   else return;
   pushHist(); refresh();
+  refreshSetText().then(() => refresh());
 }
 const ROLE_LABELS = { main:"Main", accent:"Accent", ink:"Ink / lines", leaf:"Leaf green", pop:"Pop", white:"White", blush:"Blush" };
 function renderDetails(){
@@ -1366,6 +1789,7 @@ async function exportNow(){
   try{
     if(exportFmt === "csv"){ download(new Blob([buildCSV()], { type: "text/csv" }), base + ".csv"); }
     else if(exportFmt === "svg"){ download(new Blob([buildSVGString()], { type: "image/svg+xml" }), base + ".svg"); }
+    else if(exportFmt === "eps"){ download(new Blob([buildEPSString()], { type: "application/postscript" }), base + ".eps"); }
     else if(exportFmt === "png"){
       const blob = await svgToPNGBlob(buildSVGString(), 5000, 5000);
       download(blob, base + ".png");
@@ -1374,6 +1798,7 @@ async function exportNow(){
       if(typeof JSZip === "undefined") throw new Error("ZIP library (JSZip) could not load — check your connection.");
       const zip = new JSZip();
       zip.file(base + ".svg", buildSVGString());
+      zip.file(base + ".eps", buildEPSString());
       zip.file(base + "-metadata.csv", buildCSV());
       zip.file(base + "-sheet.png", await svgToPNGBlob(buildSVGString(), 5000, 5000));
       const vis = state.stickers.filter(s => !s.hidden);
@@ -1392,6 +1817,172 @@ async function exportNow(){
     status.className = "prompt-status err"; status.textContent = e.message;
   }
 }
+/* ================= EPS export =================
+   Walks the exact SVG the tool exports and re-emits it as Encapsulated
+   PostScript — arcs become cubic Béziers, fills/strokes preserved — so the
+   EPS shows the same sheet as the SVG, with every sticker a named group
+   in the SVG and clean flat paths here. */
+function matMul(m1, m2){ return { a: m1.a * m2.a + m1.c * m2.b, b: m1.b * m2.a + m1.d * m2.b, c: m1.a * m2.c + m1.c * m2.d, d: m1.b * m2.c + m1.d * m2.d, e: m1.a * m2.e + m1.c * m2.f + m1.e, f: m1.b * m2.e + m1.d * m2.f + m1.f }; }
+function matApply(m, x, y){ return [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f]; }
+function composeTransform(tr, base){
+  let acc = base;
+  const re = /(matrix|translate|scale|rotate)\(([^)]*)\)/g;
+  let mm;
+  while((mm = re.exec(tr)) !== null){
+    const args = mm[2].split(/[\s,]+/).filter(Boolean).map(Number);
+    let t = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
+    if(mm[1] === "matrix") t = { a: args[0], b: args[1], c: args[2], d: args[3], e: args[4], f: args[5] };
+    else if(mm[1] === "translate"){ t.e = args[0] || 0; t.f = args[1] || 0; }
+    else if(mm[1] === "scale"){ t.a = args[0]; t.d = args.length > 1 ? args[1] : args[0]; }
+    else if(mm[1] === "rotate"){
+      const a = args[0] * Math.PI / 180, cos = Math.cos(a), sin = Math.sin(a);
+      t = { a: cos, b: sin, c: -sin, d: cos, e: 0, f: 0 };
+      if(args.length > 2){
+        const cx = args[1], cy = args[2];
+        t = matMul({ a: 1, b: 0, c: 0, d: 1, e: cx, f: cy }, matMul(t, { a: 1, b: 0, c: 0, d: 1, e: -cx, f: -cy }));
+      }
+    }
+    acc = matMul(acc, t);
+  }
+  return acc;
+}
+function arcSegs(x1, y1, rx, ry, phiDeg, laf, sf, x2, y2, out){
+  if(rx === 0 || ry === 0){ out.push({ t: "L", p: [x2, y2] }); return; }
+  if(x1 === x2 && y1 === y2) return;
+  const phi = phiDeg * Math.PI / 180, cosP = Math.cos(phi), sinP = Math.sin(phi);
+  const dx = (x1 - x2) / 2, dy = (y1 - y2) / 2;
+  const x1p = cosP * dx + sinP * dy, y1p = -sinP * dx + cosP * dy;
+  let rxs = Math.abs(rx), rys = Math.abs(ry);
+  const lambda = (x1p * x1p) / (rxs * rxs) + (y1p * y1p) / (rys * rys);
+  if(lambda > 1){ rxs *= Math.sqrt(lambda); rys *= Math.sqrt(lambda); }
+  const num2 = rxs * rxs * rys * rys - rxs * rxs * y1p * y1p - rys * rys * x1p * x1p;
+  const den = rxs * rxs * y1p * y1p + rys * rys * x1p * x1p;
+  let co = Math.sqrt(Math.max(0, num2 / Math.max(den, 1e-9)));
+  if(laf === sf) co = -co;
+  const cxp = co * rxs * y1p / rys, cyp = -co * rys * x1p / rxs;
+  const ccx = cosP * cxp - sinP * cyp + (x1 + x2) / 2, ccy = sinP * cxp + cosP * cyp + (y1 + y2) / 2;
+  function ang(ux, uy, vx, vy){ let a = Math.acos(Math.max(-1, Math.min(1, (ux * vx + uy * vy) / (Math.hypot(ux, uy) * Math.hypot(vx, vy))))); if(ux * vy - uy * vx < 0) a = -a; return a; }
+  const th1 = ang(1, 0, (x1p - cxp) / rxs, (y1p - cyp) / rys);
+  let dth = ang((x1p - cxp) / rxs, (y1p - cyp) / rys, (-x1p - cxp) / rxs, (-y1p - cyp) / rys);
+  if(!sf && dth > 0) dth -= 2 * Math.PI;
+  if(sf && dth < 0) dth += 2 * Math.PI;
+  const nSeg = Math.max(1, Math.ceil(Math.abs(dth) / (Math.PI / 2)));
+  const delta = dth / nSeg, kappa = (4 / 3) * Math.tan(delta / 4);
+  function pt(t){ const c = Math.cos(t), s = Math.sin(t); return [ccx + rxs * c * cosP - rys * s * sinP, ccy + rxs * c * sinP + rys * s * cosP]; }
+  function dpt(t){ const c = Math.cos(t), s = Math.sin(t); return [-rxs * s * cosP - rys * c * sinP, -rxs * s * sinP + rys * c * cosP]; }
+  let th = th1, p0 = pt(th);
+  for(let sgi = 0; sgi < nSeg; sgi++){
+    const th2 = th + delta, p3 = pt(th2), d0 = dpt(th), d3 = dpt(th2);
+    out.push({ t: "C", p: [p0[0] + kappa * d0[0], p0[1] + kappa * d0[1], p3[0] - kappa * d3[0], p3[1] - kappa * d3[1], p3[0], p3[1]] });
+    p0 = p3; th = th2;
+  }
+}
+function pathToSegs(d){
+  const tokens = String(d).match(/[MLHVCSQTAZmlhvcsqtaz]|-?\d*\.?\d+(?:e[-+]?\d+)?/g) || [];
+  const segs = [];
+  let i = 0, cmd = null, cx = 0, cy = 0, sx = 0, sy = 0, pcx = 0, pcy = 0, prevCmd = "";
+  const num = () => parseFloat(tokens[i++]);
+  while(i < tokens.length){
+    if(/[A-Za-z]/.test(tokens[i])) cmd = tokens[i++];
+    if(cmd === "Z" || cmd === "z"){ segs.push({ t: "Z" }); cx = sx; cy = sy; cmd = null; prevCmd = "Z"; continue; }
+    if(!cmd) break;
+    const rel = cmd === cmd.toLowerCase(), C = cmd.toUpperCase();
+    if(C === "M"){
+      let x = num(), y = num(); if(rel){ x += cx; y += cy; }
+      segs.push({ t: "M", p: [x, y] }); cx = sx = x; cy = sy = y; cmd = rel ? "l" : "L";
+    } else if(C === "L"){
+      let x = num(), y = num(); if(rel){ x += cx; y += cy; }
+      segs.push({ t: "L", p: [x, y] }); cx = x; cy = y;
+    } else if(C === "H"){
+      let x = num(); if(rel) x += cx;
+      segs.push({ t: "L", p: [x, cy] }); cx = x;
+    } else if(C === "V"){
+      let y = num(); if(rel) y += cy;
+      segs.push({ t: "L", p: [cx, y] }); cy = y;
+    } else if(C === "C"){
+      let x1 = num(), y1 = num(), x2 = num(), y2 = num(), x = num(), y = num();
+      if(rel){ x1 += cx; y1 += cy; x2 += cx; y2 += cy; x += cx; y += cy; }
+      segs.push({ t: "C", p: [x1, y1, x2, y2, x, y] }); pcx = x2; pcy = y2; cx = x; cy = y;
+    } else if(C === "S"){
+      let x2 = num(), y2 = num(), x = num(), y = num();
+      if(rel){ x2 += cx; y2 += cy; x += cx; y += cy; }
+      const x1 = (prevCmd === "C" || prevCmd === "S") ? 2 * cx - pcx : cx, y1 = (prevCmd === "C" || prevCmd === "S") ? 2 * cy - pcy : cy;
+      segs.push({ t: "C", p: [x1, y1, x2, y2, x, y] }); pcx = x2; pcy = y2; cx = x; cy = y;
+    } else if(C === "Q"){
+      let x1 = num(), y1 = num(), x = num(), y = num();
+      if(rel){ x1 += cx; y1 += cy; x += cx; y += cy; }
+      segs.push({ t: "C", p: [cx + (x1 - cx) * 2 / 3, cy + (y1 - cy) * 2 / 3, x + (x1 - x) * 2 / 3, y + (y1 - y) * 2 / 3, x, y] }); pcx = x1; pcy = y1; cx = x; cy = y;
+    } else if(C === "T"){
+      let x = num(), y = num(); if(rel){ x += cx; y += cy; }
+      const x1 = (prevCmd === "Q" || prevCmd === "T") ? 2 * cx - pcx : cx, y1 = (prevCmd === "Q" || prevCmd === "T") ? 2 * cy - pcy : cy;
+      segs.push({ t: "C", p: [cx + (x1 - cx) * 2 / 3, cy + (y1 - cy) * 2 / 3, x + (x1 - x) * 2 / 3, y + (y1 - y) * 2 / 3, x, y] }); pcx = x1; pcy = y1; cx = x; cy = y;
+    } else if(C === "A"){
+      const rx = num(), ry = num(), phi = num(), laf = num(), sf = num();
+      let x = num(), y = num(); if(rel){ x += cx; y += cy; }
+      arcSegs(cx, cy, rx, ry, phi, laf, sf, x, y, segs); cx = x; cy = y;
+    } else break;
+    prevCmd = C;
+  }
+  return segs;
+}
+function epsColor(hex){
+  const n = parseInt(String(hex).replace("#", ""), 16);
+  if(isNaN(n)) return "0 0 0 setrgbcolor";
+  return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255].map(v => Math.round(v * 1000) / 1000).join(" ") + " setrgbcolor";
+}
+function buildEPSString(){
+  const meta = buildMeta();
+  const doc = new DOMParser().parseFromString(buildSVGString(), "image/svg+xml");
+  const rootEl = doc.querySelector("svg");
+  const out = ["%!PS-Adobe-3.0 EPSF-3.0", "%%Creator: CraftGrid Sticker Generator", "%%Title: " + meta.title.replace(/[^\x20-\x7E]/g, " ").slice(0, 180), "%%BoundingBox: 0 0 1000 1000", "%%EndComments", "0 1000 translate 1 -1 scale"];
+  function emitPath(d, m, fill, stroke, sw, fr){
+    let segs;
+    try{ segs = pathToSegs(d); }catch(e){ return; }
+    if(!segs.length) return;
+    const parts = ["newpath"];
+    for(const sg of segs){
+      if(sg.t === "Z"){ parts.push("closepath"); continue; }
+      const pts = [];
+      for(let j = 0; j < sg.p.length; j += 2){ const q = matApply(m, sg.p[j], sg.p[j + 1]); pts.push(R2(q[0]) + " " + R2(q[1])); }
+      if(sg.t === "M") parts.push(pts[0] + " moveto");
+      else if(sg.t === "L") parts.push(pts[0] + " lineto");
+      else if(sg.t === "C") parts.push(pts.join(" ") + " curveto");
+    }
+    const body = parts.join(" ");
+    const hasFill = fill && fill !== "none", hasStroke = stroke && stroke !== "none";
+    const scaleF = Math.sqrt(Math.abs(m.a * m.d - m.b * m.c)) || 1;
+    if(hasFill && hasStroke){
+      out.push(epsColor(fill), body, "gsave " + (fr === "evenodd" ? "eofill" : "fill") + " grestore", epsColor(stroke), R2(sw * scaleF) + " setlinewidth 1 setlinejoin stroke");
+    } else if(hasFill){
+      out.push(epsColor(fill), body, fr === "evenodd" ? "eofill" : "fill");
+    } else if(hasStroke){
+      out.push(epsColor(stroke), body, R2(sw * scaleF) + " setlinewidth 1 setlinejoin 2 setlinecap stroke");
+    }
+  }
+  function walk(node, m, ctx){
+    for(const el of node.children){
+      if(!el.getAttribute) continue;
+      let mm = m;
+      const tr = el.getAttribute("transform");
+      if(tr) mm = composeTransform(tr, m);
+      const c2 = Object.assign({}, ctx);
+      for(const a of ["fill", "stroke", "stroke-width", "fill-rule"]){
+        const v = el.getAttribute(a);
+        if(v != null) c2[a] = v;
+      }
+      const tag = el.tagName.toLowerCase();
+      if(tag === "path") emitPath(el.getAttribute("d") || "", mm, c2.fill, c2.stroke, parseFloat(c2["stroke-width"] || "1"), c2["fill-rule"]);
+      else if(tag === "rect"){
+        const x = +el.getAttribute("x") || 0, y = +el.getAttribute("y") || 0, w = +el.getAttribute("width") || 0, h = +el.getAttribute("height") || 0;
+        if(w > 0 && h > 0) emitPath(`M ${x} ${y} H ${x + w} V ${y + h} H ${x} Z`, mm, c2.fill, null, 1, null);
+      }
+      else if(tag === "g" || tag === "svg") walk(el, mm, c2);
+    }
+  }
+  if(rootEl) walk(rootEl, { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }, {});
+  out.push("showpage", "%%EOF");
+  return out.join("\n");
+}
 /* ================= sheet controls ================= */
 function syncSheetControls(){
   $("selLayout").value = state.layout;
@@ -1400,6 +1991,8 @@ function syncSheetControls(){
   $("borderWVal").textContent = state.borderW;
   $("borderPick").value = state.borderColor;
   $("borderHex").value = state.borderColor;
+  if($("setNameText")) $("setNameText").value = state.setName || "";
+  if($("selSetFont")) $("selSetFont").value = state.setFont;
 }
 function buildElementGrid(){
   const grid = $("elGrid");
@@ -1420,13 +2013,30 @@ function addElement(id){
   st.x = 500; st.y = 500; st.size = 260;
   state.stickers.push(st); state.sel = st.id;
   pushHist(); refresh();
+  refreshSetText().then(() => refresh());
 }
 /* ================= wiring ================= */
 $("applyPrompt").addEventListener("click", () => applyPromptText($("promptText").value));
 document.querySelectorAll(".examples button").forEach(b => b.addEventListener("click", () => { $("promptText").value = b.dataset.ex; applyPromptText(b.dataset.ex); }));
 $("applyRefine").addEventListener("click", () => applyRefineByText($("refineText").value));
 $("refineText").addEventListener("keydown", e => { if(e.key === "Enter") applyRefineByText($("refineText").value); });
-$("selLayout").addEventListener("change", e => { state.layout = e.target.value; doLayout(); pushHist(); refresh(); });
+$("selLayout").addEventListener("change", async e => {
+  state.layout = e.target.value;
+  if(state.layout === "titlepanel" && !state.setName) state.setName = deriveSetName(state._lastParse);
+  doLayout();
+  await refreshSetText();
+  syncSheetControls(); pushHist(); refresh();
+});
+$("setNameText").addEventListener("change", async e => {
+  state.setName = e.target.value.trim();
+  await refreshSetText();
+  pushHist(); refresh();
+});
+$("selSetFont").addEventListener("change", async e => {
+  state.setFont = e.target.value;
+  await refreshSetText();
+  pushHist(); refresh();
+});
 $("selStyle").addEventListener("change", e => { state.style = e.target.value; state.stickers.forEach(s => s.style = state.style); pushHist(); refresh(); });
 $("rngBorderW").addEventListener("input", e => { state.borderW = +e.target.value; $("borderWVal").textContent = state.borderW; refresh(); });
 $("rngBorderW").addEventListener("change", () => pushHist());
@@ -1450,14 +2060,14 @@ $("bgToggle").querySelectorAll("button").forEach(b => b.addEventListener("click"
 $("fmtTabs").querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
   $("fmtTabs").querySelectorAll("button").forEach(x => x.classList.remove("active"));
   b.classList.add("active"); exportFmt = b.dataset.fmt;
-  $("btnExport").textContent = { png: "Export sheet PNG · 5000 × 5000", svg: "Export sheet SVG · outlined paths", zip: "Export ZIP · every sticker as PNG", csv: "Export metadata CSV · 45 keywords" }[exportFmt];
+  $("btnExport").textContent = { png: "Export sheet PNG · 5000 × 5000", svg: "Export sheet SVG · outlined paths", eps: "Export sheet EPS · outlined paths", zip: "Export ZIP · every sticker as PNG", csv: "Export metadata CSV · 45 keywords" }[exportFmt];
 }));
 $("btnExport").addEventListener("click", exportNow);
 $("topExport").addEventListener("click", exportNow);
 /* ================= init + API ================= */
 buildElementGrid();
 applyPromptText($("promptText").value, { skipHist: true }).then(() => pushHist());
-window.__sticker = { state, EL, CATEGORIES, parsePrompt, parseRefine, applyPromptText, applyRefineByText, buildSVGString, buildCSV, kwList, buildMeta, selectSticker, layerAction, undo, redo, addElement, outlineWord, doLayout, stickerById, stickerOwnSVG, newWordSticker, setWordFont, snapshot, svgToPNGBlob, exportNow };
+window.__sticker = { state, EL, CATEGORIES, parsePrompt, parseRefine, applyPromptText, applyRefineByText, buildSVGString, buildEPSString, buildCSV, kwList, buildMeta, selectSticker, layerAction, undo, redo, addElement, outlineWord, outlineTextRaw, refreshSetText, panelColor, deriveSetName, heroSticker, doLayout, stickerById, stickerOwnSVG, newWordSticker, setWordFont, snapshot, svgToPNGBlob, exportNow };
 
 </script>
 </body>
